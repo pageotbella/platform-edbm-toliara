@@ -45,55 +45,6 @@
   ],
   "regions": [
     {
-      "name": "Analamanga",
-      "code": "ANALAMANGA",
-      "districts": [
-        {
-          "name": "Antananarivo Renivohitra",
-          "communes": [
-            "Antananarivo"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "Androy",
-      "code": "ANDROY",
-      "districts": [
-        {
-          "name": "Ambovombe",
-          "communes": [
-            "Ambovombe"
-          ]
-        },
-        {
-          "name": "Tsihombe",
-          "communes": [
-            "Tsihombe"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "Anosy",
-      "code": "ANOSY",
-      "districts": [
-        {
-          "name": "Amboasary",
-          "communes": [
-            "Amboasary Atsimo"
-          ]
-        },
-        {
-          "name": "Taolagnaro",
-          "communes": [
-            "Mandena",
-            "Taolagnaro"
-          ]
-        }
-      ]
-    },
-    {
       "name": "Atsimo-Andrefana",
       "code": "ATSIMO-ANDREFANA",
       "districts": [
@@ -160,54 +111,6 @@
             "Maromiandra",
             "Miary",
             "Saint-Augustin"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "Boeny",
-      "code": "BOENY",
-      "districts": [
-        {
-          "name": "Mahajanga I",
-          "communes": [
-            "Mahajanga"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "Diana",
-      "code": "DIANA",
-      "districts": [
-        {
-          "name": "Antsiranana I",
-          "communes": [
-            "Antsiranana"
-          ]
-        },
-        {
-          "name": "Nosy Be",
-          "communes": [
-            "Hell-Ville"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "Menabe",
-      "code": "MENABE",
-      "districts": [
-        {
-          "name": "Belo sur Tsiribihina",
-          "communes": [
-            "Belo sur Tsiribihina"
-          ]
-        },
-        {
-          "name": "Morondava",
-          "communes": [
-            "Morondava"
           ]
         }
       ]

@@ -5,19 +5,16 @@ import { PROVINCE_OUTLINE, PROVINCE_REGIONS } from "./province-geo";
 const toLatLng = (ring: Position[]) => ring.map(([lng, lat]) => [lat!, lng!] as [number, number]);
 const polygonsOf = (g: GeoPolygon | MultiPolygon) => (g.type === "Polygon" ? [g.coordinates] : g.coordinates);
 
-// Masque : un rectangle couvrant le monde, percé de la forme de la province
+// Masque : un rectangle couvrant le monde, percé de la forme de la région
 const WORLD: [number, number][] = [[-89, -179], [-89, 179], [89, 179], [89, -179]];
 const MASK = [WORLD, ...polygonsOf(PROVINCE_OUTLINE).map((p) => toLatLng(p[0]!))];
 
-// Une teinte par région, comme sur la carte de référence de la province
+// Teinte de la région Atsimo-Andrefana
 const REGION_COLORS: Record<string, string> = {
-  Menabe: "#d97706",
   "Atsimo-Andrefana": "#7a3f7a",
-  Androy: "#0f766e",
-  Anosy: "#0369a1",
 };
 
-/** Grise tout ce qui est hors de la province et dessine les contours des quatre régions. */
+/** Grise tout ce qui est hors de la région et dessine son contour. */
 export function ProvinceLayer() {
   return (
     <>

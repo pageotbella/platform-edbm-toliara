@@ -207,7 +207,7 @@ export default function OpportunityMap({
     () => points.filter((p): p is Located => p.latitude != null && p.longitude != null),
     [points],
   );
-  // Carte limitée à la province de Toliara (étendue si un projet se trouve en dehors)
+  // Carte limitée à la région Atsimo-Andrefana (étendue si un projet se trouve en dehors)
   const area = useMemo(() => areaFor(located.map((p) => [p.latitude, p.longitude])), [located]);
   return (
     <SafeMapContainer
