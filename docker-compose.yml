@@ -1,0 +1,62 @@
+# Développement : base de données + API + client, avec rechargement à chaud.
+# Lance tout avec :  docker compose up
+# (version de Node et de PostgreSQL épinglées pour rester identiques sur toutes les machines)
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: edbm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-edbm_dev}
+      POSTGRES_DB: edbm
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U edbm -d edbm"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    image: node:22-alpine
+    restart: unless-stopped
+    working_dir: /app
+    command: sh -c "npm install && npm run db:migrate && npm run db:seed && npm run dev"
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DATABASE_URL: postgresql://edbm:${POSTGRES_PASSWORD:-edbm_dev}@db:5432/edbm
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-dev-secret-a-changer-au-moins-32-caracteres}
+      BETTER_AUTH_URL: http://localhost:3000
+      CLIENT_URL: http://localhost:5173
+    volumes:
+      - ./server:/app
+      - api-node-modules:/app/node_modules
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+
+  web:
+    image: node:22-alpine
+    restart: unless-stopped
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- --host"
+    environment:
+      API_PROXY_TARGET: http://api:3000
+    volumes:
+      - ./client:/app
+      - web-node-modules:/app/node_modules
+    depends_on:
+      - api
+    ports:
+      - "5173:5173"
+
+volumes:
+  db-data:
+  api-node-modules:
+  web-node-modules:

@@ -23,7 +23,7 @@ Update this section as pieces land, and delete it once the code matches the guid
 
 ## Repository layout
 
-npm monorepo with two independent packages (no Docker, no workspaces): a React SPA and an Express API. The root `package.json` only runs both together (`concurrently`). `docs/` (defense presentation, screenshots), `uml/` (thesis drafts and diagrams) and the root `.xlsx` (source workbook of the partner projects) are internship material, not application code.
+npm monorepo with two independent packages (no workspaces; Docker optional via `docker-compose.yml` / `docker-compose.prod.yml`): a React SPA and an Express API. The root `package.json` only runs both together (`concurrently`). `docs/` (defense presentation, screenshots), `uml/` (thesis drafts and diagrams) and the root `.xlsx` (source workbook of the partner projects) are internship material, not application code.
 
 ```
 edbm-platform/
@@ -92,7 +92,7 @@ npm run lint
 npm run preview
 ```
 
-No test framework is set up. There is no `docker-compose.yml`: PostgreSQL runs locally (or hosted) and is reached through `DATABASE_URL`.
+No test framework is set up. Docker (optional): `docker compose up` runs PostgreSQL 16 + API + client (dev), and `docker-compose.prod.yml` builds production images (nginx + API + PostgreSQL); see the « Docker » section of `README.md`. Without Docker, PostgreSQL runs locally (or hosted) and is reached through `DATABASE_URL`.
 
 Demo accounts created by the full seed: `admin@edbm.mg` / `Admin1234!`, `agent@edbm.mg` / `Agent1234!` (canPublish + canManageSectors), `agent2@edbm.mg` / `Agent1234!`, `investisseur@demo.mg` / `Invest1234!`. The current local DB no longer has these demo accounts: it holds three real accounts (one admin, one agent with canPublish + canManageSectors, one investor) whose e-mails receive the platform's mail, and every opportunity is attributed to the admin. Running the full seed would add the demo accounts back next to them; the seed doesn't reset existing rows.
 

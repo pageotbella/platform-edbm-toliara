@@ -6,7 +6,15 @@ Guidance for AI coding agents working in this repository. The detailed project g
 
 - `client/`: React + Vite + TypeScript, Tailwind CSS, shadcn/ui, React Router, TanStack Query, Zustand, React Hook Form + Zod.
 - `server/`: Node.js + Express 5, Drizzle ORM, PostgreSQL, Better Auth, Zod.
-- No Docker. PostgreSQL is reached through `DATABASE_URL` in `server/.env`. This is not a Next.js project: do not add `app/` routes, `proxy.ts`, tRPC or server components.
+- PostgreSQL is reached through `DATABASE_URL` in `server/.env`. Docker (optional) is available: `docker compose up` runs `db`+`api`+`web` with Node 22 / PostgreSQL 16 pinned (see `docker-compose.yml` for dev, `docker-compose.prod.yml` for prod). This is not a Next.js project: do not add `app/` routes, `proxy.ts`, tRPC or server components.
+- Two independent npm packages (not a workspace). Root `package.json` only runs both via `concurrently`.
+
+## Commands
+
+- First install: `npm install && npm run install:all` (root + server + client). Dev: `npm run dev` (API `:3000` + client `:5173`).
+- Server (run from `server/`): `npm run dev`, `npm run typecheck` (tsc --noEmit), `npm run db:generate`, `npm run db:migrate`, `npm run db:seed` (idempotent; `-- --no-demo` = reference data only), `npm run make-admin -- email@x.mg`.
+- Client (run from `client/`): `npm run dev`, `npm run build` (this is the type check: `tsc -b && vite build`), `npm run lint`.
+- There is **no test framework**. Verify changes with `npm run typecheck` (server) and `npm run build` + `npm run lint` (client).
 
 ## Rules that matter
 

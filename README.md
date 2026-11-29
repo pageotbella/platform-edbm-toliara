@@ -122,6 +122,46 @@ npm run make-admin -- ton-email@exemple.com
 | `npm run lint` | ESLint |
 | `npm run preview` | Prévisualisation du build |
 
+## Docker (environnement identique sur toutes les machines)
+
+Permet de lancer le projet sans installer Node.js ni PostgreSQL en local : les versions sont épinglées (Node 22, PostgreSQL 16). Il faut seulement Docker (Docker Desktop sous Windows/macOS, ou le moteur Docker + plugin Compose).
+
+### Développement
+
+```bash
+cp .env.example .env   # optionnel : des valeurs par défaut fonctionnent déjà
+docker compose up --build
+```
+
+- Application : http://localhost:5173
+- API : http://localhost:3000/api/health
+- PostgreSQL : localhost:5432 (`edbm` / `edbm_dev`)
+
+Au démarrage, le conteneur `api` applique automatiquement `db:migrate` puis `db:seed` (idempotent, données de référence + comptes de démo). Le code source est monté en volume : le rechargement à chaud fonctionne (`tsx watch` côté API, Vite côté client).
+
+Créer le premier administrateur (après inscription sur `/inscription`) :
+
+```bash
+docker compose run --rm api npm run make-admin -- ton-email@exemple.com
+```
+
+### Production
+
+```bash
+cp .env.example .env   # renseigner POSTGRES_PASSWORD, BETTER_AUTH_SECRET, PUBLIC_URL
+docker compose -f docker-compose.prod.yml build
+
+# Migrations et données de référence (une seule fois)
+docker compose -f docker-compose.prod.yml run --rm api npm run db:migrate
+docker compose -f docker-compose.prod.yml run --rm api npm run db:seed -- --no-demo
+
+docker compose -f docker-compose.prod.yml up -d
+```
+
+- nginx sert `client/dist` et reverse-proxy `/api` vers l'API : une seule origine, le cookie Better Auth reste valide.
+- Le port public est `WEB_PORT` (défaut `80`) ; `PUBLIC_URL` doit correspondre à l'origine publique.
+- Les fichiers téléversés vivent dans `server/uploads/` : monter un volume sur ce chemin pour les conserver.
+
 ## Structure
 
 ```

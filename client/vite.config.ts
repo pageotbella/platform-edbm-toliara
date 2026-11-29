@@ -13,7 +13,10 @@ export default defineConfig({
     port: 5173,
     // Pas de repli silencieux sur 5174 : Better Auth n’accepte que l’origine CLIENT_URL (connexion, déconnexion…)
     strictPort: true,
-    // Même origine pour le navigateur : pas de souci de cookies ni de CORS en dev
-    proxy: { "/api": { target: "http://localhost:3000", changeOrigin: true } },
+    // Même origine pour le navigateur : pas de souci de cookies ni de CORS en dev.
+    // En Docker, l'API est accessible sous le nom de service `api` (via API_PROXY_TARGET).
+    proxy: {
+      "/api": { target: process.env.API_PROXY_TARGET ?? "http://localhost:3000", changeOrigin: true },
+    },
   },
 });
