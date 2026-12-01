@@ -16,7 +16,7 @@ import { actionLabel, detailSummary } from "@/features/audit-logs/audit-labels";
 
 const QUICK = [
   { href: "/admin/utilisateurs?nouveau=1", label: "Créer un utilisateur", text: "Agent EDBM, administrateur, investisseur ou porteur", icon: UserPlus },
-  { href: "/admin/roles", label: "Configurer les permissions", text: "Publication, secteurs, régions", icon: KeyRound },
+  { href: "/admin/roles", label: "Configurer les permissions", text: "Publication, secteurs, districts", icon: KeyRound },
   { href: "/admin/secteurs", label: "Gérer les secteurs", text: "Ajouter, modifier, désactiver", icon: Shapes },
   { href: "/admin/parametres", label: "Paramètres système", text: "Coordonnées de l'antenne", icon: Settings },
 ];
@@ -51,7 +51,7 @@ export function AdminDashboard() {
           </span>} />
         <KpiCard label="Opportunités" value={s.opportunities.total} icon={FolderKanban} accent="ochre" hint={`${s.opportunities.published} publiée(s)`} />
         <KpiCard label="Référentiels" value={s.sectors.active} unit="secteurs actifs" icon={MapPinned} accent="secondary"
-          hint={`${s.regions.total} régions · ${s.regions.districts} districts · ${s.regions.communes} communes`} />
+          hint={`${s.regions.districts} districts · ${s.regions.communes} communes`} />
         <KpiCard label="Demandes d'intérêt" value={s.requests.total} icon={Send} hint={`${s.requests.open} en cours de traitement`} />
       </div>
       {s.users.inactive > 0 && (
@@ -75,7 +75,7 @@ export function AdminDashboard() {
           <MonthlyAreaChart data={s.signups} label="Comptes créés" />
         </Panel>
         <Panel title="Demandes d'intérêt par région">
-          <HBarChart data={s.requestsByRegion} label="Demandes" />
+          <HBarChart data={s.requestsByDistrict} label="Demandes" />
         </Panel>
       </div>
 

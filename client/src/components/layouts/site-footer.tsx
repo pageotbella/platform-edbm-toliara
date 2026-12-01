@@ -24,7 +24,7 @@ export function SiteFooter() {
             <li><Link to="/opportunites" className="hover:text-primary">Catalogue des opportunités</Link></li>
             <li><Link to="/carte" className="hover:text-primary">Carte interactive</Link></li>
             <li><Link to="/secteurs" className="hover:text-primary">Secteurs stratégiques</Link></li>
-            <li><Link to="/regions" className="hover:text-primary">Régions et districts</Link></li>
+            <li><Link to="/regions" className="hover:text-primary">Districts et communes</Link></li>
           </ul>
         </div>
         <div>

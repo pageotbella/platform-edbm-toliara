@@ -37,7 +37,7 @@ type FormOut = z.output<typeof opportunityInputSchema>;
 // Étapes du formulaire (section 18)
 const STEPS: { title: string; hint: string; fields: FieldPath<FormIn>[] }[] = [
   { title: "Informations générales", hint: "Titre, secteur, description", fields: ["title", "sectorId", "subSector", "projectType", "description"] },
-  { title: "Localisation", hint: "Région, district, commune, GPS", fields: ["regionId", "districtId", "communeId", "latitude", "longitude"] },
+  { title: "Localisation", hint: "District, commune, GPS", fields: ["regionId", "districtId", "communeId", "latitude", "longitude"] },
   { title: "Informations économiques", hint: "Montant, potentiel, marché", fields: ["estimatedInvestment", "currency", "investmentModel", "potential", "targetMarket", "resources", "infrastructures", "zoneAdvantages"] },
   { title: "Documents & images", hint: "Fiches, PDF, photothèque", fields: [] },
   { title: "Publication", hint: "Brouillon, validation, publication", fields: [] },
@@ -87,6 +87,11 @@ export function OpportunityEditor({ id, initialStep = 0, base = "/edbm" }: { id?
   const lat = useWatch({ control, name: "latitude" });
   const lng = useWatch({ control, name: "longitude" });
   const watched = useWatch({ control });
+  // Plateforme limitée à Atsimo-Andrefana : la région n'est plus demandée, elle est renseignée d'office
+  const defaultRegionId = options.data?.regions[0]?.id;
+  useEffect(() => {
+    if (!regionId && defaultRegionId) setValue("regionId", defaultRegionId);
+  }, [regionId, defaultRegionId, setValue]);
 
   const create = useCreateOpportunity();
   const update = useUpdateOpportunity();
@@ -146,7 +151,7 @@ export function OpportunityEditor({ id, initialStep = 0, base = "/edbm" }: { id?
   const communes = (opts?.communes ?? []).filter((c) => c.districtId === districtId).map((c) => ({ value: c.id, label: c.name }));
   const checklist = [
     { label: "Titre et description", ok: !!watched.title && (watched.description?.length ?? 0) >= 20 },
-    { label: "Secteur et région", ok: !!watched.sectorId && !!watched.regionId },
+    { label: "Secteur", ok: !!watched.sectorId },
     { label: "Coordonnées GPS", ok: watched.latitude != null && watched.longitude != null },
     { label: "Montant d'investissement", ok: watched.estimatedInvestment != null },
     { label: "Au moins une image", ok: (o?.media.length ?? 0) > 0 },
@@ -240,14 +245,7 @@ export function OpportunityEditor({ id, initialStep = 0, base = "/edbm" }: { id?
             )}
 
             {step === 1 && (
-              <div className="grid gap-4 md:grid-cols-3">
-                <FormField label="Région" error={errors.regionId?.message} required>
-                  <Controller control={control} name="regionId" render={({ field }) => (
-                    <SimpleSelect value={field.value} invalid={!!errors.regionId} placeholder="Choisir une région"
-                      options={(opts?.regions ?? []).map((r) => ({ value: r.id, label: r.name }))}
-                      onChange={(v) => { field.onChange(v ?? undefined); setValue("districtId", undefined); setValue("communeId", undefined); }} />
-                  )} />
-                </FormField>
+              <div className="grid gap-4 md:grid-cols-2">
                 <FormField label="District">
                   <Controller control={control} name="districtId" render={({ field }) => (
                     <SimpleSelect value={field.value} allLabel="Non précisé" options={districts} disabled={!regionId}

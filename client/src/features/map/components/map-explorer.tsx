@@ -5,16 +5,14 @@ import { SimpleSelect } from "@/components/common/simple-select";
 import { buttonVariants } from "@/components/ui/button";
 import { formatAmount } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { OpportunityCardData } from "@/types";
+import type { MapDistrict, OpportunityCardData } from "@/types";
 import { OpportunityMap } from ".";
 import { sectorColor } from "./sector-colors";
 
-type RegionSummary = { id: string; name: string; total: number; sectors: { name: string; count: number }[] };
-
-// Carte interactive (section 17) : régions, filtres, sélection d'une opportunité
-export function MapExplorer({ points, regions }: { points: OpportunityCardData[]; regions: RegionSummary[] }) {
+// Carte interactive (section 17) : districts d'Atsimo-Andrefana, filtres, sélection d'une opportunité
+export function MapExplorer({ points, districts }: { points: OpportunityCardData[]; districts: MapDistrict[] }) {
   const [sector, setSector] = useState<string | null>(null);
-  const [region, setRegion] = useState<string | null>(null);
+  const [district, setDistrict] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const sectors = useMemo(() => {
@@ -27,9 +25,9 @@ export function MapExplorer({ points, regions }: { points: OpportunityCardData[]
     return [...m.values()].sort((a, b) => a.name.localeCompare(b.name));
   }, [points]);
 
-  const filtered = points.filter((p) => (!sector || p.sectorId === sector) && (!region || p.regionId === region));
+  const filtered = points.filter((p) => (!sector || p.sectorId === sector) && (!district || p.districtId === district));
   const selected = points.find((p) => p.id === selectedId);
-  const activeRegion = regions.find((r) => r.id === region);
+  const activeDistrict = districts.find((d) => d.id === district);
 
   return (
     <div className="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
@@ -41,8 +39,8 @@ export function MapExplorer({ points, regions }: { points: OpportunityCardData[]
             options={sectors.map((s) => ({ value: s.id, label: `${s.name} (${s.count})` }))}
           />
           <SimpleSelect
-            value={region} onChange={(v) => { setRegion(v); setSelectedId(null); }} allLabel="Toutes les régions"
-            options={regions.map((r) => ({ value: r.id, label: `${r.name} (${r.total})` }))}
+            value={district} onChange={(v) => { setDistrict(v); setSelectedId(null); }} allLabel="Tous les districts"
+            options={districts.map((d) => ({ value: d.id, label: `${d.name} (${d.total})` }))}
           />
           <p className="text-xs text-muted-foreground"><b className="text-foreground">{filtered.length}</b> opportunité(s) affichée(s)</p>
         </div>
@@ -59,7 +57,7 @@ export function MapExplorer({ points, regions }: { points: OpportunityCardData[]
               </div>
               <p className="font-semibold leading-snug">{selected.title}</p>
               <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                <MapPin className="size-3" /> {[selected.district, selected.region].filter(Boolean).join(", ")}
+                <MapPin className="size-3" /> {selected.district ?? selected.region}
               </p>
               <p className="line-clamp-3 text-sm text-muted-foreground">{selected.description}</p>
               <div className="flex items-center justify-between border-t pt-3">
@@ -75,21 +73,21 @@ export function MapExplorer({ points, regions }: { points: OpportunityCardData[]
           </div>
         ) : (
           <div className="rounded-lg border bg-white p-4 shadow-card">
-            <p className="mb-3 flex items-center gap-2 font-semibold"><Layers className="size-4 text-primary" /> Opportunités par région</p>
+            <p className="mb-3 flex items-center gap-2 font-semibold"><Layers className="size-4 text-primary" /> Opportunités par district</p>
             <ul className="space-y-2">
-              {(activeRegion ? [activeRegion] : regions).map((r) => (
-                <li key={r.id}>
+              {(activeDistrict ? [activeDistrict] : districts).map((d) => (
+                <li key={d.id}>
                   <button
                     type="button"
-                    onClick={() => setRegion(region === r.id ? null : r.id)}
-                    className={cn("w-full rounded-md border p-3 text-left transition hover:border-border-strong", region === r.id && "border-primary bg-primary/5")}
+                    onClick={() => setDistrict(district === d.id ? null : d.id)}
+                    className={cn("w-full rounded-md border p-3 text-left transition hover:border-border-strong", district === d.id && "border-primary bg-primary/5")}
                   >
                     <span className="flex items-center justify-between">
-                      <span className="font-semibold">{r.name}</span>
-                      <span className="label-caps rounded bg-surface-low px-2 py-0.5 text-secondary">{r.total}</span>
+                      <span className="font-semibold">{d.name}</span>
+                      <span className="label-caps rounded bg-surface-low px-2 py-0.5 text-secondary">{d.total}</span>
                     </span>
                     <span className="mt-2 block space-y-1">
-                      {r.sectors.map((s) => (
+                      {d.sectors.map((s) => (
                         <span key={s.name} className="flex justify-between text-xs text-muted-foreground">
                           <span>→ {s.name}</span>
                           <span className="tabular">{s.count} opportunité{s.count > 1 ? "s" : ""}</span>

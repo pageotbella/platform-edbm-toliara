@@ -5,7 +5,6 @@ import { opportunitySortValues, type OpportunityFilters } from "@/features/oppor
 export type CatalogParams = {
   q?: string;
   secteur?: string;
-  region?: string;
   district?: string;
   commune?: string;
   type?: string;
@@ -19,7 +18,6 @@ export function readCatalogParams(sp: URLSearchParams): CatalogParams {
   return {
     q: sp.get("q") ?? undefined,
     secteur: sp.get("secteur") ?? undefined,
-    region: sp.get("region") ?? undefined,
     district: sp.get("district") ?? undefined,
     commune: sp.get("commune") ?? undefined,
     type: sp.get("type") ?? undefined,
@@ -45,7 +43,6 @@ export function toFilters(p: CatalogParams, pageSize = 12): OpportunityFilters {
   return {
     q: p.q || undefined,
     sectorId: isUuid(p.secteur) ? p.secteur : undefined,
-    regionId: isUuid(p.region) ? p.region : undefined,
     districtId: isUuid(p.district) ? p.district : undefined,
     communeId: isUuid(p.commune) ? p.commune : undefined,
     projectType: p.type || undefined,

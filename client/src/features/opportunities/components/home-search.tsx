@@ -8,11 +8,11 @@ import { catalogHref } from "@/lib/catalog-params";
 import { INVESTMENT_TRANCHES } from "@/config/constants";
 
 // Moteur de recherche de la page d'accueil (section 12.1) → catalogue filtré
-export function HomeSearch({ sectors, regions, total }: { sectors: Option[]; regions: Option[]; total: number }) {
+export function HomeSearch({ sectors, districts, total }: { sectors: Option[]; districts: Option[]; total: number }) {
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   const [secteur, setSecteur] = useState<string | null>(null);
-  const [region, setRegion] = useState<string | null>(null);
+  const [district, setDistrict] = useState<string | null>(null);
   const [tranche, setTranche] = useState<string | null>(null);
 
   return (
@@ -20,7 +20,7 @@ export function HomeSearch({ sectors, regions, total }: { sectors: Option[]; reg
       onSubmit={(e) => {
         e.preventDefault();
         navigate(catalogHref({
-          q: q.trim() || undefined, secteur: secteur ?? undefined, region: region ?? undefined,
+          q: q.trim() || undefined, secteur: secteur ?? undefined, district: district ?? undefined,
           tranche: tranche ?? undefined,
         }));
       }}
@@ -47,8 +47,8 @@ export function HomeSearch({ sectors, regions, total }: { sectors: Option[]; reg
           <SimpleSelect value={secteur} onChange={setSecteur} options={sectors} allLabel="Tous les secteurs" />
         </div>
         <div className="space-y-1.5">
-          <span className="label-caps text-muted-foreground">Région</span>
-          <SimpleSelect value={region} onChange={setRegion} options={regions} allLabel="Toutes les régions" />
+          <span className="label-caps text-muted-foreground">District</span>
+          <SimpleSelect value={district} onChange={setDistrict} options={districts} allLabel="Tous les districts" />
         </div>
         <div className="space-y-1.5">
           <span className="label-caps text-muted-foreground">Ticket d&apos;investissement</span>

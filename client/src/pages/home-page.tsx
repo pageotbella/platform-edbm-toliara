@@ -8,9 +8,10 @@ import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { OpportunityMap } from "@/features/map/components";
 import { HomeSearch } from "@/features/opportunities/components/home-search";
-import { useFeaturedOpportunities, useKeyFigures, useMapData } from "@/features/opportunities/hooks";
+import { useFeaturedOpportunities, useFilterOptions, useKeyFigures, useMapData } from "@/features/opportunities/hooks";
 import { useRegionsSummary } from "@/features/regions/hooks";
 import { useSectorsSummary } from "@/features/sectors/hooks";
+import { catalogHref } from "@/lib/catalog-params";
 import { formatAmount, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -36,6 +37,7 @@ export function HomePage() {
   const regions = useRegionsSummary().data;
   const featured = useFeaturedOpportunities(3);
   const map = useMapData().data;
+  const filterOptions = useFilterOptions().data;
   const atsimo = regions?.find((r) => r.name === "Atsimo-Andrefana");
 
   return (
@@ -54,7 +56,7 @@ export function HomePage() {
             </h1>
             <p className="max-w-2xl text-lg leading-7 text-white/80">
               La plateforme officielle de l&apos;antenne régionale EDBM Toliara pour découvrir, comparer et suivre les
-              opportunités d&apos;investissement structurées par secteur et par région.
+              opportunités d&apos;investissement structurées par secteur et par district.
             </p>
             <div className="flex flex-wrap gap-3">
               <Link to="/opportunites" className={cn(buttonVariants(), "h-11 bg-white px-5 text-primary hover:bg-white/90")}>
@@ -93,7 +95,7 @@ export function HomePage() {
       <section className="container-page relative -mt-24">
         <HomeSearch
           sectors={(sectors ?? []).map((s) => ({ value: s.id, label: s.name }))}
-          regions={(regions ?? []).map((r) => ({ value: r.id, label: r.name }))}
+          districts={(filterOptions?.districts ?? []).map((d) => ({ value: d.id, label: d.name }))}
           total={figures?.opportunities ?? 0}
         />
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -103,7 +105,7 @@ export function HomePage() {
             accent="ochre" hint="Montant cumulé des projets publiés" />
           <KpiCard label="Secteurs stratégiques" value={dash(figures?.sectors)} unit="filières" icon={Building2}
             accent="secondary" hint="Énergie, agribusiness, mines, tourisme…" />
-          <KpiCard label="Régions couvertes" value={dash(figures?.regions)} icon={MapPinned}
+          <KpiCard label="Districts couverts" value={dash(figures?.districts)} icon={MapPinned}
             hint={`${formatNumber(figures?.requests ?? 0)} demandes d'intérêt reçues`} />
         </div>
       </section>
@@ -187,11 +189,11 @@ export function HomePage() {
                 ))}
               </ul>
               <div className="mt-6 space-y-2 border-t pt-5">
-                <p className="label-caps text-muted-foreground">Répartition par région</p>
-                {(map?.regions ?? []).slice(0, 4).map((r) => (
-                  <Link key={r.id} to={`/regions/${r.id}`} className="flex items-center justify-between rounded px-2 py-1.5 text-sm hover:bg-muted">
-                    <span className="font-medium">{r.name}</span>
-                    <span className="tabular text-muted-foreground">{r.total} projet{r.total > 1 ? "s" : ""}</span>
+                <p className="label-caps text-muted-foreground">Répartition par district</p>
+                {(map?.districts ?? []).slice(0, 4).map((d) => (
+                  <Link key={d.id} to={catalogHref({ district: d.id })} className="flex items-center justify-between rounded px-2 py-1.5 text-sm hover:bg-muted">
+                    <span className="font-medium">{d.name}</span>
+                    <span className="tabular text-muted-foreground">{d.total} projet{d.total > 1 ? "s" : ""}</span>
                   </Link>
                 ))}
               </div>

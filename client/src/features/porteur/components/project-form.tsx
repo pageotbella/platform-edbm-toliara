@@ -25,7 +25,7 @@ import { GradeScale, MonoRef, OpsHeader } from "./ops-ui";
 // Trois étapes courtes : seuls le titre, le secteur, la région et la description sont obligatoires
 const STEPS: { title: string; hint: string; icon: typeof Lightbulb; fields: FieldPath<ProjectInput>[] }[] = [
   { title: "Votre projet", hint: "Titre, secteur, description", icon: Lightbulb, fields: ["title", "sectorId", "projectType", "description"] },
-  { title: "Localisation", hint: "Région, district, commune", icon: MapPin, fields: ["regionId", "districtId", "communeId", "latitude", "longitude"] },
+  { title: "Localisation", hint: "District, commune, GPS", icon: MapPin, fields: ["regionId", "districtId", "communeId", "latitude", "longitude"] },
   { title: "Chiffres clés", hint: "Montant, marché, ressources", icon: Coins, fields: ["estimatedInvestment", "currency", "investmentModel", "potential", "targetMarket", "resources"] },
 ];
 
@@ -60,6 +60,11 @@ function ProjectForm({ project }: { project?: PorteurProject }) {
   const lat = useWatch({ control, name: "latitude" });
   const lng = useWatch({ control, name: "longitude" });
   const values = useWatch({ control });
+  // Plateforme limitée à Atsimo-Andrefana : la région n'est plus demandée, elle est renseignée d'office
+  const defaultRegionId = options.data?.regions[0]?.id;
+  useEffect(() => {
+    if (!regionId && defaultRegionId) setValue("regionId", defaultRegionId);
+  }, [regionId, defaultRegionId, setValue]);
 
   const opts = options.data;
   const districts = (opts?.districts ?? []).filter((d) => d.regionId === regionId).map((d) => ({ value: d.id, label: d.name }));
@@ -148,14 +153,7 @@ function ProjectForm({ project }: { project?: PorteurProject }) {
 
           {step === 1 && (
             <>
-              <div className="grid gap-5 sm:grid-cols-3">
-                <FormField label="Région" error={errors.regionId?.message} required>
-                  <Controller control={control} name="regionId" render={({ field }) => (
-                    <SimpleSelect value={field.value} invalid={!!errors.regionId} placeholder="Choisir une région"
-                      options={(opts?.regions ?? []).map((r) => ({ value: r.id, label: r.name }))}
-                      onChange={(v) => { field.onChange(v ?? undefined); setValue("districtId", undefined); setValue("communeId", undefined); }} />
-                  )} />
-                </FormField>
+              <div className="grid gap-5 sm:grid-cols-2">
                 <FormField label="District">
                   <Controller control={control} name="districtId" render={({ field }) => (
                     <SimpleSelect value={field.value} allLabel="Non précisé" options={districts} disabled={!regionId}

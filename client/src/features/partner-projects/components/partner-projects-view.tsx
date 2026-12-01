@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Coins, ExternalLink, Eye, Handshake, Landmark, Pencil, Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -9,7 +9,6 @@ import { FormField } from "@/components/common/form-field";
 import { KpiCard } from "@/components/common/kpi-card";
 import { PageHeader } from "@/components/common/page-header";
 import { PageSkeleton } from "@/components/common/page-skeleton";
-import { SimpleSelect } from "@/components/common/simple-select";
 import { spaceLabel } from "@/components/layouts/nav-config";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -55,7 +54,12 @@ function ProjectFormDialog({ project, onClose }: { project?: PartnerProject; onC
     resolver: zodResolver(partnerProjectInputSchema),
     defaultValues: defaults(project),
   });
-  const { register, control, handleSubmit, formState: { errors } } = form;
+  const { register, control, handleSubmit, setValue, getValues, formState: { errors } } = form;
+  // Plateforme limitée à Atsimo-Andrefana : la région n'est plus demandée, elle est renseignée d'office
+  const defaultRegionId = regions?.[0]?.id;
+  useEffect(() => {
+    if (!getValues("regionId") && defaultRegionId) setValue("regionId", defaultRegionId);
+  }, [defaultRegionId, getValues, setValue]);
   const save = useSavePartnerProject({
     onSuccess: () => { toast.success("Projet enregistré"); onClose(); },
     onError: (e) => toast.error(e.message),
@@ -76,14 +80,8 @@ function ProjectFormDialog({ project, onClose }: { project?: PartnerProject; onC
           <FormField label="Intitulé complet" htmlFor="pp-fullname" className="sm:col-span-2" error={errors.fullName?.message}>
             <Input id="pp-fullname" {...register("fullName")} />
           </FormField>
-          <FormField label="Organisme de mise en œuvre (MOD)" htmlFor="pp-impl" error={errors.implementer?.message}>
+          <FormField label="Organisme de mise en œuvre (MOD)" htmlFor="pp-impl" className="sm:col-span-2" error={errors.implementer?.message}>
             <Input id="pp-impl" {...register("implementer")} />
-          </FormField>
-          <FormField label="Région" htmlFor="pp-region" required error={errors.regionId?.message}>
-            <Controller control={control} name="regionId" render={({ field }) => (
-              <SimpleSelect id="pp-region" value={field.value || null} onChange={(v) => field.onChange(v ?? "")} invalid={!!errors.regionId}
-                options={(regions ?? []).map((r) => ({ value: r.id, label: r.name }))} />
-            )} />
           </FormField>
           <FormField label="Secteurs" htmlFor="pp-sectors" className="sm:col-span-2" error={errors.sectors?.message}>
             <Input id="pp-sectors" {...register("sectors")} placeholder="Agribusiness, Tourisme, Entrepreneuriat…" />

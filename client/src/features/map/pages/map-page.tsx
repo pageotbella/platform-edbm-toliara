@@ -7,7 +7,7 @@ import { MapExplorer } from "../components/map-explorer";
 function Explorer() {
   const { data } = useMapData();
   if (!data) return <Skeleton className="h-[600px] w-full rounded-lg" />;
-  return <MapExplorer points={data.points} regions={data.regions} />;
+  return <MapExplorer points={data.points} districts={data.districts} />;
 }
 
 // Carte interactive du portail public (section 17)
@@ -19,7 +19,7 @@ export function MapPage() {
         crumbs={[{ label: "Carte interactive" }]}
         eyebrow="Outil géospatial"
         title="Carte interactive des opportunités"
-        description="Visualisez les régions, localisez les projets et sélectionnez une opportunité directement depuis la carte."
+        description="Visualisez les districts, localisez les projets et sélectionnez une opportunité directement depuis la carte."
       />
       <div className="container-page py-8">
         <Explorer />

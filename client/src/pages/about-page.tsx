@@ -48,7 +48,7 @@ export function AboutPage() {
           <KpiCard label="Projets publiés" value={f?.opportunities ?? "—"} icon={Layers} />
           <KpiCard label="Volume estimé" value={f ? formatAmount(f.totalInvestment) : "—"} icon={Building2} accent="ochre" />
           <KpiCard label="Investisseurs inscrits" value={f?.investors ?? "—"} icon={Users} accent="secondary" />
-          <KpiCard label="Régions couvertes" value={f?.regions ?? "—"} icon={MapPinned} />
+          <KpiCard label="Districts couverts" value={f?.districts ?? "—"} icon={MapPinned} />
         </div>
       </section>
       <section className="border-t bg-white py-12">

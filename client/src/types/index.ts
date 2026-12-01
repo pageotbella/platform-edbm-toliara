@@ -42,6 +42,7 @@ export type OpportunityCardData = {
   publishedAt: string | null;
   sectorId: string;
   regionId: string;
+  districtId: string | null;
   sector: string;
   sectorSlug: string;
   region: string;
@@ -51,8 +52,8 @@ export type OpportunityCardData = {
 
 export type OpportunityList = Paginated<OpportunityCardData> & { sumInvestment: number };
 
-export type MapRegion = { id: string; name: string; total: number; sectors: { name: string; count: number }[] };
-export type MapData = { points: OpportunityCardData[]; regions: MapRegion[] };
+export type MapDistrict = { id: string; name: string; total: number; sectors: { name: string; count: number }[] };
+export type MapData = { points: OpportunityCardData[]; districts: MapDistrict[] };
 
 export type FilterOptions = {
   sectors: { id: string; name: string }[];
@@ -66,7 +67,7 @@ export type KeyFigures = {
   opportunities: number;
   totalInvestment: number;
   sectors: number;
-  regions: number;
+  districts: number;
   requests: number;
   investors: number;
 };
@@ -283,7 +284,7 @@ export type StatsOverview = {
   opportunities: Record<"total" | OpportunityStatus, number>;
   requests: { total: number; nouvelle: number; byStatus: Record<string, number> };
   bySector: NamedCount[];
-  byRegion: NamedCount[];
+  byDistrict: NamedCount[];
   topViewed: { id: string; title: string; slug: string; sector: string; views: number; requests: number }[];
   sectorViews: NamedCount[];
   monthly: MonthlyCount[];
@@ -318,7 +319,7 @@ export type AdminStats = {
   requests: { total: number; open: number };
   recent: AuditRow[];
   signups: MonthlyCount[];
-  requestsByRegion: NamedCount[];
+  requestsByDistrict: NamedCount[];
 };
 
 // ── Administration ────────────────────────────────────────────

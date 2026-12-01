@@ -67,13 +67,11 @@ export function Catalog() {
   const points = useMapPoints(mapFilters, { enabled: view === "mixte" });
 
   const opts = options.data;
-  const districtOptions = (opts?.districts ?? [])
-    .filter((d) => !params.region || d.regionId === params.region)
-    .map((d) => ({ value: d.id, label: d.name }));
+  const districtOptions = (opts?.districts ?? []).map((d) => ({ value: d.id, label: d.name }));
   const communeOptions = (opts?.communes ?? [])
     .filter((c) => params.district && c.districtId === params.district)
     .map((c) => ({ value: c.id, label: c.name }));
-  const hasFilters = !!(params.q || params.secteur || params.region || params.district || params.commune || params.type || params.tranche);
+  const hasFilters = !!(params.q || params.secteur || params.district || params.commune || params.type || params.tranche);
   const data = list.data;
 
   return (
@@ -95,11 +93,6 @@ export function Catalog() {
             value={params.secteur} allLabel="Secteur : tous"
             options={(opts?.sectors ?? []).map((s) => ({ value: s.id, label: s.name }))}
             onChange={(v) => update({ secteur: v ?? undefined })}
-          />
-          <SimpleSelect
-            value={params.region} allLabel="Région : toutes"
-            options={(opts?.regions ?? []).map((r) => ({ value: r.id, label: r.name }))}
-            onChange={(v) => update({ region: v ?? undefined, district: undefined, commune: undefined })}
           />
           <SimpleSelect
             value={params.district} allLabel="District : tous" options={districtOptions}

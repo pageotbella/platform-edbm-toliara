@@ -38,7 +38,7 @@ export function Portfolio({ base = "/edbm" }: { base?: string }) {
   const [q, setQ] = useState("");
   const [search, setSearch] = useState("");
   const [sectorId, setSectorId] = useState<string | null>(null);
-  const [regionId, setRegionId] = useState<string | null>(null);
+  const [districtId, setDistrictId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [toDelete, setToDelete] = useState<{ id: string; title: string } | null>(null);
 
@@ -50,7 +50,7 @@ export function Portfolio({ base = "/edbm" }: { base?: string }) {
   const options = useFilterOptions();
   const { data, isPending, isFetching } = useStaffOpportunities({
       q: search || undefined, status: status ?? undefined, sectorId: sectorId ?? undefined,
-      regionId: regionId ?? undefined, page, pageSize: PAGE_SIZE,
+      districtId: districtId ?? undefined, page, pageSize: PAGE_SIZE,
     }, { placeholderData: keepPreviousData });
   const changeStatus = useChangeStatus();
   const remove = useDeleteOpportunity({
@@ -71,7 +71,7 @@ export function Portfolio({ base = "/edbm" }: { base?: string }) {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard label="Dossiers" value={all} icon={FileText} hint="Selon les filtres secteur / région" />
+        <KpiCard label="Dossiers" value={all} icon={FileText} hint="Selon les filtres secteur / district" />
         <KpiCard label="Publiées" value={counts.publiee ?? 0} icon={Eye} />
         <KpiCard label="En cours d'instruction" value={(counts.en_verification ?? 0) + (counts.validee ?? 0) + (counts.brouillon ?? 0)} icon={Pencil} accent="ochre" hint="Brouillons, à vérifier, validées" />
         <KpiCard label="Suspendues / archivées" value={(counts.suspendue ?? 0) + (counts.archivee ?? 0)} icon={Send} accent="secondary" />
@@ -84,7 +84,7 @@ export function Portfolio({ base = "/edbm" }: { base?: string }) {
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Titre, référence (OPP-ATS-…), district…" className="h-10 pl-9" aria-label="Rechercher" />
           </div>
           <SimpleSelect value={sectorId} allLabel="Tous les secteurs" options={(options.data?.sectors ?? []).map((s) => ({ value: s.id, label: s.name }))} onChange={(v) => { setSectorId(v); setPage(1); }} />
-          <SimpleSelect value={regionId} allLabel="Toutes les régions" options={(options.data?.regions ?? []).map((r) => ({ value: r.id, label: r.name }))} onChange={(v) => { setRegionId(v); setPage(1); }} />
+          <SimpleSelect value={districtId} allLabel="Tous les districts" options={(options.data?.districts ?? []).map((d) => ({ value: d.id, label: d.name }))} onChange={(v) => { setDistrictId(v); setPage(1); }} />
         </div>
         <div className="flex gap-1 overflow-x-auto border-b px-3 py-2">
           {TABS.map((t) => (

@@ -53,7 +53,7 @@ export const staffListSchema = z.object({
   q: z.string().trim().optional(),
   status: z.enum(OPPORTUNITY_STATUSES).optional(),
   sectorId: z.uuid().optional(),
-  regionId: z.uuid().optional(),
+  districtId: z.uuid().optional(),
   page: z.number().int().min(1).default(1),
   pageSize: z.number().int().min(1).max(50).default(10),
 });

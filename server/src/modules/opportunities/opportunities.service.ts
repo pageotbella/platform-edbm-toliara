@@ -72,19 +72,20 @@ const geolocated = and(isNotNull(opportunities.latitude), isNotNull(opportunitie
 export const mapPoints = (input: MapPointsQuery) =>
   selectCards(db).where(and(published, geolocated, ...filterConditions(input)));
 
-/** Points de la carte + répartition région → secteurs (section 17). */
+/** Points de la carte + répartition district → secteurs (section 17 ; plateforme limitée à Atsimo-Andrefana). */
 export async function mapData() {
   const points = await selectCards(db).where(and(published, geolocated));
-  const byRegion = new Map<string, { id: string; name: string; total: number; sectors: Map<string, number> }>();
+  const byDistrict = new Map<string, { id: string; name: string; total: number; sectors: Map<string, number> }>();
   for (const p of points) {
-    const r = byRegion.get(p.regionId) ?? { id: p.regionId, name: p.region, total: 0, sectors: new Map() };
-    r.total++;
-    r.sectors.set(p.sector, (r.sectors.get(p.sector) ?? 0) + 1);
-    byRegion.set(p.regionId, r);
+    if (!p.districtId || !p.district) continue;
+    const d = byDistrict.get(p.districtId) ?? { id: p.districtId, name: p.district, total: 0, sectors: new Map() };
+    d.total++;
+    d.sectors.set(p.sector, (d.sectors.get(p.sector) ?? 0) + 1);
+    byDistrict.set(p.districtId, d);
   }
   return {
     points,
-    regions: [...byRegion.values()]
+    districts: [...byDistrict.values()]
       .map((r) => ({
         id: r.id,
         name: r.name,
@@ -128,7 +129,7 @@ export async function keyFigures() {
       .from(opportunities)
       .where(published),
     db.select({ n: count() }).from(sectors).where(eq(sectors.isActive, true)),
-    db.select({ n: sql<number>`count(distinct ${opportunities.regionId})::int` }).from(opportunities).where(published),
+    db.select({ n: sql<number>`count(distinct ${opportunities.districtId})::int` }).from(opportunities).where(published),
     db.select({ n: count() }).from(interestRequests),
     db.select({ n: count() }).from(user).where(eq(user.role, "investisseur")),
   ]);
@@ -136,7 +137,7 @@ export async function keyFigures() {
     opportunities: opp.n,
     totalInvestment: opp.total ?? 0,
     sectors: sec.n,
-    regions: reg.n,
+    districts: reg.n,
     requests: req.n,
     investors: inv.n,
   };

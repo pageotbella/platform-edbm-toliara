@@ -2,7 +2,7 @@ import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { OPEN_REQUEST_STATUSES } from "@/config/constants";
 import { db } from "@/db";
 import {
-  auditLogs, favorites, interestRequests, notifications, opportunities, opportunityViews, regions, sectors, user,
+  auditLogs, districts, favorites, interestRequests, notifications, opportunities, opportunityViews, regions, sectors, user,
 } from "@/db/schema";
 import { auditColumns } from "@/modules/audit-logs/audit-logs.service";
 import { forInvestor, selectRequests } from "@/modules/interest-requests/interest-requests.service";
@@ -20,7 +20,7 @@ async function monthly(table: "interest_requests" | "user", months: number) {
 
 // Statistiques des agents et administrateurs (sections 20 et 27)
 export async function overview(months: number) {
-  const [byStatus, requestByStatus, bySector, byRegion, topViewed, sectorViews, monthlyRequests, [totals]] = await Promise.all([
+  const [byStatus, requestByStatus, bySector, byDistrict, topViewed, sectorViews, monthlyRequests, [totals]] = await Promise.all([
     db.select({ status: opportunities.status, n: count() }).from(opportunities).groupBy(opportunities.status),
     db.select({ status: interestRequests.status, n: count() }).from(interestRequests).groupBy(interestRequests.status),
     db
@@ -30,10 +30,10 @@ export async function overview(months: number) {
       .groupBy(sectors.id)
       .orderBy(desc(sql`count(${opportunities.id})`)),
     db
-      .select({ name: regions.name, n: sql<number>`count(${opportunities.id})::int` })
-      .from(regions)
-      .leftJoin(opportunities, eq(opportunities.regionId, regions.id))
-      .groupBy(regions.id)
+      .select({ name: districts.name, n: sql<number>`count(${opportunities.id})::int` })
+      .from(districts)
+      .leftJoin(opportunities, eq(opportunities.districtId, districts.id))
+      .groupBy(districts.id)
       .having(sql`count(${opportunities.id}) > 0`)
       .orderBy(desc(sql`count(${opportunities.id})`)),
     db
@@ -82,7 +82,7 @@ export async function overview(months: number) {
     },
     requests: { total: requestByStatus.reduce((s, x) => s + x.n, 0), nouvelle: req.nouvelle ?? 0, byStatus: req },
     bySector,
-    byRegion,
+    byDistrict,
     topViewed,
     sectorViews,
     monthly: monthlyRequests,
@@ -93,7 +93,7 @@ export async function overview(months: number) {
 // Tableau de bord administrateur (section 21)
 export async function admin() {
   const open = inArray(interestRequests.status, [...OPEN_REQUEST_STATUSES]);
-  const [roles, [opp], [sec], [reg], [req], recent, signups, requestsByRegion] = await Promise.all([
+  const [roles, [opp], [sec], [reg], [req], recent, signups, requestsByDistrict] = await Promise.all([
     db.select({ role: user.role, status: user.status, n: count() }).from(user).groupBy(user.role, user.status),
     db
       .select({ n: count(), published: sql<number>`count(*) filter (where ${opportunities.status} = 'publiee')::int` })
@@ -110,11 +110,11 @@ export async function admin() {
     db.select(auditColumns).from(auditLogs).leftJoin(user, eq(user.id, auditLogs.userId)).orderBy(desc(auditLogs.createdAt)).limit(8),
     monthly("user", 12),
     db
-      .select({ name: regions.name, n: sql<number>`count(${interestRequests.id})::int` })
+      .select({ name: districts.name, n: sql<number>`count(${interestRequests.id})::int` })
       .from(interestRequests)
       .innerJoin(opportunities, eq(opportunities.id, interestRequests.opportunityId))
-      .innerJoin(regions, eq(regions.id, opportunities.regionId))
-      .groupBy(regions.name)
+      .innerJoin(districts, eq(districts.id, opportunities.districtId))
+      .groupBy(districts.name)
       .orderBy(desc(sql`count(${interestRequests.id})`)),
   ]);
   const sum = (pred: (r: (typeof roles)[number]) => boolean) => roles.filter(pred).reduce((s, r) => s + r.n, 0);
@@ -134,7 +134,7 @@ export async function admin() {
     requests: { total: req.n, open: req.open },
     recent,
     signups,
-    requestsByRegion,
+    requestsByDistrict,
   };
 }
 

@@ -13,7 +13,7 @@ const PUBLIC_NAV = [
   { href: "/opportunites", label: "Opportunités" },
   { href: "/carte", label: "Carte interactive" },
   { href: "/secteurs", label: "Secteurs" },
-  { href: "/regions", label: "Régions" },
+  { href: "/regions", label: "Districts" },
   { href: "/projets-partenaires", label: "Projets PTF" },
   { href: "/a-propos", label: "À propos" },
   { href: "/contact", label: "Contact" },

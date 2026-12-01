@@ -64,8 +64,8 @@ export function StaffDashboard({ base = "/edbm" }: { base?: string }) {
             <Panel title="Opportunités par secteur" description="Tous statuts confondus">
               <HBarChart data={s.bySector} label="Opportunités" />
             </Panel>
-            <Panel title="Opportunités par région">
-              <HBarChart data={s.byRegion} label="Opportunités" />
+            <Panel title="Opportunités par district">
+              <HBarChart data={s.byDistrict} label="Opportunités" />
             </Panel>
           </div>
           <Panel title="Opportunités les plus consultées" icon={Eye} description={`${formatNumber(s.totals.views)} consultations au total · ${formatNumber(s.totals.views30)} sur 30 jours`} bodyClassName="p-2">

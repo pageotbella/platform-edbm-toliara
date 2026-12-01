@@ -20,6 +20,7 @@ export const cardColumns = {
   publishedAt: opportunities.publishedAt,
   sectorId: opportunities.sectorId,
   regionId: opportunities.regionId,
+  districtId: opportunities.districtId,
   sector: sectors.name,
   sectorSlug: sectors.slug,
   region: regions.name,

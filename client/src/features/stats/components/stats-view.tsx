@@ -54,7 +54,7 @@ export function StatsView({ base = "/edbm" }: { base?: string }) {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel title="Opportunités par secteur" icon={BarChart3}><HBarChart data={s.bySector} label="Opportunités" /></Panel>
-        <Panel title="Opportunités par région" icon={BarChart3}><HBarChart data={s.byRegion} label="Opportunités" /></Panel>
+        <Panel title="Opportunités par district" icon={BarChart3}><HBarChart data={s.byDistrict} label="Opportunités" /></Panel>
         <Panel title="Secteurs les plus consultés" icon={Eye}><HBarChart data={s.sectorViews} label="Consultations" /></Panel>
         <Panel title="Demandes par statut" icon={Send}><HBarChart data={requestRows} label="Demandes" /></Panel>
       </div>

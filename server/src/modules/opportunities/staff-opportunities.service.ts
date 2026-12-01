@@ -41,6 +41,7 @@ export async function list(input: StaffListQuery) {
   const base = and(
     input.sectorId ? eq(opportunities.sectorId, input.sectorId) : undefined,
     input.regionId ? eq(opportunities.regionId, input.regionId) : undefined,
+    input.districtId ? eq(opportunities.districtId, input.districtId) : undefined,
     like ? or(ilike(opportunities.title, like), ilike(opportunities.reference, like), ilike(districts.name, like)) : undefined,
   );
   const where = and(base, input.status ? eq(opportunities.status, input.status) : undefined);
