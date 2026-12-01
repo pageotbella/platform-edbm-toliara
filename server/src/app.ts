@@ -10,6 +10,7 @@ import { authLimiter } from "@/middlewares/rate-limit";
 import { apiRouter } from "@/routes";
 
 export const app = express();
+if (env.TRUST_PROXY) app.set("trust proxy", env.TRUST_PROXY);
 
 app.use(helmet());
 app.use(cors({ origin: env.CLIENT_URL, credentials: true }));

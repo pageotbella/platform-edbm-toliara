@@ -12,7 +12,7 @@ Guidance for AI coding agents working in this repository. The detailed project g
 ## Commands
 
 - First install: `npm install && npm run install:all` (root + server + client). Dev: `npm run dev` (API `:3000` + client `:5173`).
-- Server (run from `server/`): `npm run dev`, `npm run typecheck` (tsc --noEmit), `npm run db:generate`, `npm run db:migrate`, `npm run db:seed` (idempotent; `-- --no-demo` = reference data only), `npm run make-admin -- email@x.mg`.
+- Server (run from `server/`): `npm run dev`, `npm run typecheck` (tsc --noEmit), `npm run db:generate`, `npm run db:migrate`, `npm run db:seed` (idempotent; `-- --no-demo` = reference data + named accounts, for production), `npm run make-admin -- email@x.mg`.
 - Client (run from `client/`): `npm run dev`, `npm run build` (this is the type check: `tsc -b && vite build`), `npm run lint`.
 - There is **no test framework**. Verify changes with `npm run typecheck` (server) and `npm run build` + `npm run lint` (client).
 

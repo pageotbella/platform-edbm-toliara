@@ -83,7 +83,7 @@ npm run db:migrate
 npm run db:push                      # push schema directly (dev)
 npm run db:studio
 npm run db:seed                      # reference + demo data, idempotent (never updates existing rows)
-npm run db:seed -- --no-demo         # reference data only (sectors, regions, contact, PTF projects)
+npm run db:seed -- --no-demo         # production: reference data + the named accounts, no demo accounts/opportunities
 npm run make-admin -- email@x.mg     # promote an existing user to admin
 
 # Client (cd client)
@@ -93,11 +93,11 @@ npm run lint
 npm run preview
 ```
 
-No test framework is set up. Docker (optional): `docker compose up` runs PostgreSQL 16 + API + client (dev), and `docker-compose.prod.yml` builds production images (nginx + API + PostgreSQL); see the « Docker » section of `README.md`. Without Docker, PostgreSQL runs locally (or hosted) and is reached through `DATABASE_URL`.
+No test framework is set up. Docker (optional): `docker compose up` runs PostgreSQL 16 + API + client (dev), and `docker-compose.prod.yml` is the production stack: Caddy (automatic HTTPS for `DOMAIN`, config in `deploy/Caddyfile`) → nginx (`client/nginx.conf`: SPA + `/api` proxy, `client_max_body_size` must stay above the API upload limit) → API (`TRUST_PROXY=2`) → PostgreSQL, deployed on an OVH VPS (step-by-step in the README « Déploiement sur un VPS OVH », backups with `deploy/backup.sh`). Compose reads the root `.env` (`.env.example`), not `server/.env`. Without Docker, PostgreSQL runs locally (or hosted) and is reached through `DATABASE_URL`.
 
 Demo accounts created by the full seed: `admin@edbm.mg` / `Admin1234!`, `agent@edbm.mg` / `Agent1234!` (canPublish + canManageSectors), `agent2@edbm.mg` / `Agent1234!`, `investisseur@demo.mg` / `Invest1234!`, plus four named accounts with real mailboxes that receive the platform's mail (see `demoUsers` in `server/src/db/seed.ts`): one admin, one agent (canPublish + canManageSectors), one investor and one porteur. The seed skips any e-mail that already exists and never resets existing rows.
 
-Env vars in `server/.env` (validated by `server/src/config/env.ts`): `NODE_ENV`, `PORT` (3000), `DATABASE_URL`, `BETTER_AUTH_SECRET` (≥ 32 chars), `BETTER_AUTH_URL` (`http://localhost:3000`), `CLIENT_URL` (`http://localhost:5173`, also the origin of every link in e-mails), `RESEND_API_KEY` (optional: without it e-mails are printed to the console), `MAIL_FROM` (sender; `onboarding@resend.dev` only delivers to the Resend account owner, so production needs a verified domain), `SEED_ADMIN_PASSWORD` / `SEED_AGENT_PASSWORD` / `SEED_INVESTOR_PASSWORD` / `SEED_PORTEUR_PASSWORD` (passwords of the four named seed accounts, read by `seed.ts` only; the GitHub repo is public, so they never go in code, and an account whose variable is empty is skipped). The client needs no env var: it calls `/api` on its own origin.
+Env vars in `server/.env` (validated by `server/src/config/env.ts`): `NODE_ENV`, `PORT` (3000), `TRUST_PROXY` (number of reverse proxies in front of the API, default 0; 2 in production), `DATABASE_URL`, `BETTER_AUTH_SECRET` (≥ 32 chars), `BETTER_AUTH_URL` (`http://localhost:3000`), `CLIENT_URL` (`http://localhost:5173`, also the origin of every link in e-mails), `RESEND_API_KEY` (optional: without it e-mails are printed to the console), `MAIL_FROM` (sender; `onboarding@resend.dev` only delivers to the Resend account owner, so production needs a verified domain), `SEED_ADMIN_PASSWORD` / `SEED_AGENT_PASSWORD` / `SEED_INVESTOR_PASSWORD` / `SEED_PORTEUR_PASSWORD` (passwords of the four named seed accounts, read by `seed.ts` only, with or without `--no-demo`; the GitHub repo is public, so they never go in code, and an account whose variable is empty is skipped). The client needs no env var: it calls `/api` on its own origin.
 
 ## Stack and conventions
 

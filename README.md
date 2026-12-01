@@ -147,20 +147,7 @@ docker compose run --rm api npm run make-admin -- ton-email@exemple.com
 
 ### Production
 
-```bash
-cp .env.example .env   # renseigner POSTGRES_PASSWORD, BETTER_AUTH_SECRET, PUBLIC_URL
-docker compose -f docker-compose.prod.yml build
-
-# Migrations et données de référence (une seule fois)
-docker compose -f docker-compose.prod.yml run --rm api npm run db:migrate
-docker compose -f docker-compose.prod.yml run --rm api npm run db:seed -- --no-demo
-
-docker compose -f docker-compose.prod.yml up -d
-```
-
-- nginx sert `client/dist` et reverse-proxy `/api` vers l'API : une seule origine, le cookie Better Auth reste valide.
-- Le port public est `WEB_PORT` (défaut `80`) ; `PUBLIC_URL` doit correspondre à l'origine publique.
-- Les fichiers téléversés vivent dans `server/uploads/` : monter un volume sur ce chemin pour les conserver.
+`docker-compose.prod.yml` lance quatre services : **Caddy** (HTTPS automatique Let's Encrypt, ports 80/443) → **nginx** (client `dist` + reverse-proxy `/api`, une seule origine pour le cookie Better Auth) → **API** → **PostgreSQL**. La base, les fichiers téléversés et les certificats sont dans des volumes Docker. La procédure complète sur un serveur est dans « Déploiement sur un VPS OVH » ci-dessous.
 
 ## Structure
 
@@ -183,10 +170,60 @@ Le détail des dossiers et des conventions est dans [CLAUDE.md](CLAUDE.md).
 
 Les droits sont vérifiés côté serveur sur chaque route ; les gardes de routes du client servent uniquement à l'affichage.
 
-## Déploiement
+## Déploiement sur un VPS OVH
 
-1. `cd client && npm run build` produit `client/dist`.
-2. `cd server && npm run build` produit `server/dist`.
-3. Sers `client/dist` et l'API depuis la même origine (Express avec `express.static`, ou un reverse proxy comme Nginx), pour que le cookie de session reste valide.
-4. Renseigne `server/.env` avec les valeurs de production (`NODE_ENV=production`, `BETTER_AUTH_URL` et `CLIENT_URL` en HTTPS) et lance `npm run db:migrate` avant le premier démarrage.
-5. Le dossier `server/uploads/` contient les fichiers envoyés : sauvegarde-le avec la base.
+### 1. Serveur et nom de domaine
+
+- Commander un **VPS OVHcloud** (2 Go de RAM minimum, 4 Go conseillés pour les builds) sous **Ubuntu 24.04**, avec une clé SSH.
+- Chez le gestionnaire du domaine, créer un enregistrement **A** (et AAAA si IPv6) de `DOMAIN` (ex. `invest.edbm.mg`) vers l'IP du VPS.
+- Dans **Resend**, vérifier ce domaine (enregistrements DNS fournis par Resend) et créer une clé API.
+
+### 2. Préparer le serveur (une fois)
+
+```bash
+ssh ubuntu@IP_DU_VPS
+sudo apt update && sudo apt upgrade -y
+curl -fsSL https://get.docker.com | sudo sh
+sudo usermod -aG docker $USER && exit        # se reconnecter ensuite
+sudo ufw allow OpenSSH && sudo ufw allow 80 && sudo ufw allow 443/tcp && sudo ufw allow 443/udp && sudo ufw enable
+```
+
+### 3. Installer l'application
+
+```bash
+sudo mkdir -p /opt/edbm && sudo chown $USER /opt/edbm
+git clone https://github.com/pageotbella/platform-edbm-toliara.git /opt/edbm && cd /opt/edbm
+cp .env.example .env && nano .env
+#   POSTGRES_PASSWORD      → mot de passe fort (openssl rand -base64 24)
+#   BETTER_AUTH_SECRET     → openssl rand -base64 32
+#   DOMAIN                 → invest.edbm.mg (sans https://)
+#   RESEND_API_KEY, MAIL_FROM="EDBM Toliara <noreply@votre-domaine>"
+#   SEED_*_PASSWORD        → mots de passe des comptes nominatifs
+chmod 600 .env
+
+docker compose -f docker-compose.prod.yml build
+docker compose -f docker-compose.prod.yml run --rm api npm run db:migrate
+docker compose -f docker-compose.prod.yml run --rm api npm run db:seed -- --no-demo
+docker compose -f docker-compose.prod.yml up -d
+```
+
+`--no-demo` charge les référentiels et les comptes nominatifs, sans les comptes ni les opportunités de démonstration. Ouvrir ensuite `https://DOMAIN` : le premier accès peut prendre quelques secondes, le temps que Caddy obtienne le certificat (`docker compose -f docker-compose.prod.yml logs caddy` en cas de souci).
+
+### 4. Mettre à jour
+
+```bash
+cd /opt/edbm && git pull
+docker compose -f docker-compose.prod.yml build
+docker compose -f docker-compose.prod.yml run --rm api npm run db:migrate
+docker compose -f docker-compose.prod.yml up -d
+```
+
+### 5. Sauvegardes
+
+`deploy/backup.sh` exporte la base (`pg_dump`) et les fichiers téléversés dans `/var/backups/edbm`, et supprime les sauvegardes de plus de 14 jours. À planifier avec `crontab -e` :
+
+```
+30 2 * * * cd /opt/edbm && ./deploy/backup.sh >> /var/log/edbm-backup.log 2>&1
+```
+
+Copier régulièrement ce dossier hors du VPS (ou activer l'option de sauvegarde automatique OVH). Restauration de la base : `docker compose -f docker-compose.prod.yml exec -T db pg_restore -U edbm -d edbm --clean < db_AAAA-MM-JJ_HHMM.dump`.

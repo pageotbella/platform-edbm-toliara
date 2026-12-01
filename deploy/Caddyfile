@@ -1,0 +1,5 @@
+# Entrée publique : HTTPS automatique (Let's Encrypt) pour DOMAIN, puis nginx (client + /api)
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy web:80
+}

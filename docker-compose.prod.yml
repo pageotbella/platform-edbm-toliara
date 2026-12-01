@@ -1,7 +1,10 @@
-# Production : nginx (client + reverse-proxy /api) + API + PostgreSQL.
-# Migrations à lancer une seule fois :
+# Production (VPS OVH ou autre) : Caddy (HTTPS) → nginx (client + reverse-proxy /api) → API → PostgreSQL.
+# Prérequis : un enregistrement DNS A de DOMAIN vers l'IP du serveur, ports 80 et 443 ouverts.
+# Première installation (voir README, « Déploiement sur un VPS OVH ») :
+#   docker compose -f docker-compose.prod.yml build
 #   docker compose -f docker-compose.prod.yml run --rm api npm run db:migrate
 #   docker compose -f docker-compose.prod.yml run --rm api npm run db:seed -- --no-demo
+#   docker compose -f docker-compose.prod.yml up -d
 
 services:
   db:
@@ -25,12 +28,18 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
+      TRUST_PROXY: 2 # Caddy puis nginx
       DATABASE_URL: postgresql://edbm:${POSTGRES_PASSWORD}@db:5432/edbm
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET_requis_32_caracteres_minimum}
-      BETTER_AUTH_URL: ${PUBLIC_URL:-http://localhost}
-      CLIENT_URL: ${PUBLIC_URL:-http://localhost}
+      BETTER_AUTH_URL: https://${DOMAIN:?DOMAIN_requis}
+      CLIENT_URL: https://${DOMAIN}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
       MAIL_FROM: "${MAIL_FROM:-EDBM Toliara <onboarding@resend.dev>}"
+      # Lus uniquement par `npm run db:seed` (comptes nominatifs)
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+      SEED_AGENT_PASSWORD: ${SEED_AGENT_PASSWORD:-}
+      SEED_INVESTOR_PASSWORD: ${SEED_INVESTOR_PASSWORD:-}
+      SEED_PORTEUR_PASSWORD: ${SEED_PORTEUR_PASSWORD:-}
     volumes:
       - uploads-data:/app/uploads
     depends_on:
@@ -40,11 +49,27 @@ services:
   web:
     build: ./client
     restart: unless-stopped
-    ports:
-      - "${WEB_PORT:-80}:80"
     depends_on:
       - api
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - web
 
 volumes:
   db-data:
   uploads-data:
+  caddy-data:
+  caddy-config:

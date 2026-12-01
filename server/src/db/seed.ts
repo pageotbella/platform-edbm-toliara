@@ -1,6 +1,6 @@
 // Données initiales, idempotent : ne modifie jamais une ligne existante.
-//   npm run db:seed              → référentiels + comptes et opportunités de démonstration
-//   npm run db:seed -- --no-demo → référentiels uniquement (secteurs, régions, contact, projets PTF)
+//   npm run db:seed              → référentiels + comptes nominatifs + comptes et opportunités de démonstration
+//   npm run db:seed -- --no-demo → référentiels (secteurs, régions, contact, projets PTF) + comptes nominatifs (production)
 import { randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
 import { and, eq } from "drizzle-orm";
@@ -68,8 +68,11 @@ const demoUsers = [
   { email: "agent@edbm.mg", name: "Agent EDBM Toliara", role: "agent", password: "Agent1234!", canPublish: true, canManageSectors: true },
   { email: "agent2@edbm.mg", name: "Agent EDBM 2", role: "agent", password: "Agent1234!" },
   { email: "investisseur@demo.mg", name: "Investisseur Démo", role: "investisseur", password: "Invest1234!" },
-  // Comptes nominatifs (boîtes réelles : ils reçoivent les e-mails de la plateforme).
-  // Le dépôt est public : leurs mots de passe viennent de server/.env (SEED_*_PASSWORD), jamais du code.
+];
+
+// Comptes nominatifs (boîtes réelles : ils reçoivent les e-mails de la plateforme), créés aussi en production.
+// Le dépôt est public : leurs mots de passe viennent de l'environnement (SEED_*_PASSWORD), jamais du code.
+const namedUsers = [
   { email: "rjtax3466@gmail.com", name: "Rjtax", role: "admin", password: process.env.SEED_ADMIN_PASSWORD },
   { email: "pageotbella@gmail.com", name: "Bella Pageot", role: "agent", password: process.env.SEED_AGENT_PASSWORD, canPublish: true, canManageSectors: true },
   { email: "tahina.rj78@gmail.com", name: "Tahina", role: "investisseur", password: process.env.SEED_INVESTOR_PASSWORD },
@@ -77,8 +80,8 @@ const demoUsers = [
 ];
 
 // Insertion directe (role et status ne passent pas par l'inscription Better Auth)
-async function seedUsers() {
-  for (const u of demoUsers) {
+async function seedUsers(users: { email: string; name: string; role: string; password?: string; canPublish?: boolean; canManageSectors?: boolean }[]) {
+  for (const u of users) {
     const [exists] = await db.select({ id: user.id }).from(user).where(eq(user.email, u.email));
     if (exists) continue;
     if (!u.password) {
@@ -143,9 +146,11 @@ async function seedOpportunities() {
 
 console.log("Référentiels (secteurs, régions, contact, projets PTF)…");
 await seedReference();
+console.log("Comptes nominatifs…");
+await seedUsers(namedUsers);
 if (withDemo) {
   console.log("Données de démonstration…");
-  await seedUsers();
+  await seedUsers(demoUsers);
   await seedOpportunities();
 }
 console.log("Seed terminé.");
