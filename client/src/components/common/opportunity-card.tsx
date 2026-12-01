@@ -62,9 +62,10 @@ export function OpportunityCard({ o, layout = "grid", showFavorite = true, class
             <span className="flex items-center gap-1 text-xs text-muted-foreground">
               <MapPin className="size-3.5" /> {location}
             </span>
-            <span className={cn(buttonVariants({ size: "sm" }), "relative")}>
+            {/* Lien réel (au-dessus du lien étiré du titre) ; hors tabulation, le titre suffit au clavier */}
+            <Link to={`/opportunites/${o.slug}`} tabIndex={-1} aria-hidden className={cn(buttonVariants({ size: "sm" }), "relative")}>
               Voir le projet <ArrowRight />
-            </span>
+            </Link>
           </div>
         </div>
       </article>
