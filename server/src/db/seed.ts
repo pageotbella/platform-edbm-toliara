@@ -68,6 +68,12 @@ const demoUsers = [
   { email: "agent@edbm.mg", name: "Agent EDBM Toliara", role: "agent", password: "Agent1234!", canPublish: true, canManageSectors: true },
   { email: "agent2@edbm.mg", name: "Agent EDBM 2", role: "agent", password: "Agent1234!" },
   { email: "investisseur@demo.mg", name: "Investisseur Démo", role: "investisseur", password: "Invest1234!" },
+  // Comptes nominatifs (boîtes réelles : ils reçoivent les e-mails de la plateforme).
+  // Le dépôt est public : leurs mots de passe viennent de server/.env (SEED_*_PASSWORD), jamais du code.
+  { email: "rjtax3466@gmail.com", name: "Rjtax", role: "admin", password: process.env.SEED_ADMIN_PASSWORD },
+  { email: "pageotbella@gmail.com", name: "Bella Pageot", role: "agent", password: process.env.SEED_AGENT_PASSWORD, canPublish: true, canManageSectors: true },
+  { email: "tahina.rj78@gmail.com", name: "Tahina", role: "investisseur", password: process.env.SEED_INVESTOR_PASSWORD },
+  { email: "jeantahina3435@gmail.com", name: "Jean Tahina", role: "porteur", password: process.env.SEED_PORTEUR_PASSWORD },
 ];
 
 // Insertion directe (role et status ne passent pas par l'inscription Better Auth)
@@ -75,6 +81,11 @@ async function seedUsers() {
   for (const u of demoUsers) {
     const [exists] = await db.select({ id: user.id }).from(user).where(eq(user.email, u.email));
     if (exists) continue;
+    if (!u.password) {
+      console.log(`  compte ignoré (mot de passe absent de .env) : ${u.email}`);
+      continue;
+    }
+    const password = u.password;
 
     const id = randomUUID().replaceAll("-", "");
     await db.transaction(async (tx) => {
@@ -84,7 +95,7 @@ async function seedUsers() {
         accountId: id,
         providerId: "credential",
         userId: id,
-        password: await hashPassword(u.password),
+        password: await hashPassword(password),
       });
       await tx.insert(investorProfiles).values({ userId: id }).onConflictDoNothing();
       if (u.role === "agent") {
