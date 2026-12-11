@@ -177,7 +177,7 @@ export function RequestsPipeline({ base = "/edbm" }: { base?: string }) {
       )}
 
       <Sheet open={!!openId} onOpenChange={(o) => !o && setOpenId(null)}>
-        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-xl">
+        <SheetContent side="right" className="overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-xl">
           <SheetHeader><SheetTitle>Instruction de la demande</SheetTitle></SheetHeader>
           <div className="px-4 pb-6">{openId && <RequestPanel id={openId} base={base} />}</div>
         </SheetContent>

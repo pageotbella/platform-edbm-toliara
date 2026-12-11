@@ -29,12 +29,12 @@ export function RequestStepper({
   const progress = Math.round((current / (STEPS.length - 1)) * 100);
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
+    <div className="@container space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-semibold">Parcours de traitement</p>
         <span className="label-caps rounded bg-emerald-50 px-2 py-1 text-emerald-800">Avancement : {progress} %</span>
       </div>
-      <ol className="grid gap-2 sm:grid-cols-5">
+      <ol className="grid gap-2 @2xs:grid-cols-2 @md:grid-cols-3 @xl:grid-cols-5">
         {STEPS.map((step, i) => {
           const done = i < current || (i === current && status === "cloturee");
           const active = i === current && !done;
@@ -43,7 +43,7 @@ export function RequestStepper({
             <li
               key={step.status}
               className={cn(
-                "rounded-md border p-3",
+                "min-w-0 rounded-md border p-3",
                 done && "border-emerald-200 bg-emerald-50/60",
                 active && (paused ? "border-amber-300 bg-amber-50" : "border-primary bg-primary/5 ring-1 ring-primary"),
                 !done && !active && "bg-white opacity-70",
@@ -52,18 +52,18 @@ export function RequestStepper({
               <div className="flex items-center justify-between gap-2">
                 <span
                   className={cn(
-                    "flex size-6 items-center justify-center rounded-full text-xs font-bold",
+                    "flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold",
                     done ? "bg-emerald-600 text-white" : active ? (paused ? "bg-amber-500 text-white" : "bg-primary text-white") : "bg-muted text-muted-foreground",
                   )}
                 >
                   {done ? <Check className="size-3.5" /> : active && paused ? <Pause className="size-3" /> : i + 1}
                 </span>
-                <span className="text-[11px] text-muted-foreground">{date ? formatDate(date) : active ? "En cours" : "À venir"}</span>
+                <span className="text-right text-[11px] text-muted-foreground">{date ? formatDate(date) : active ? "En cours" : "À venir"}</span>
               </div>
-              <p className="mt-2 text-sm font-semibold">
+              <p className="mt-2 text-sm font-semibold break-words">
                 {active && paused ? REQUEST_STATUS_LABELS.en_attente : REQUEST_STATUS_LABELS[step.status]}
               </p>
-              <p className="text-xs text-muted-foreground">{active && paused ? "Dossier mis en attente par l'EDBM" : step.hint}</p>
+              <p className="text-xs break-words text-muted-foreground">{active && paused ? "Dossier mis en attente par l'EDBM" : step.hint}</p>
             </li>
           );
         })}
