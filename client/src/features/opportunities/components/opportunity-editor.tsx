@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import type { z } from "zod";
 import { FormField } from "@/components/common/form-field";
 import { LocationPicker } from "@/features/map/components";
+import { COMMUNE_CENTROIDS, DISTRICT_CENTROIDS } from "@/features/map/components/geo-centroids";
 import { EmptyState } from "@/components/common/empty-state";
 import { PageHeader } from "@/components/common/page-header";
 import { PageSkeleton } from "@/components/common/page-skeleton";
@@ -65,6 +66,8 @@ function toForm(o: Record<string, unknown>): FormIn {
 export function OpportunityEditor({ id, initialStep = 0, base = "/edbm" }: { id?: string; initialStep?: number; base?: string }) {
   const navigate = useNavigate();
   const [step, setStep] = useState(Math.min(Math.max(initialStep, 0), STEPS.length - 1));
+  // Recentrage de la carte sur le district / la commune choisis (étape 2)
+  const [mapFocus, setMapFocus] = useState<{ id: string; lat: number; lng: number; zoom: number } | null>(null);
   const options = useFilterOptions();
   const detail = useStaffOpportunity({ id: id ?? "" }, { enabled: !!id, retry: false });
   const o = detail.data;
@@ -249,13 +252,24 @@ export function OpportunityEditor({ id, initialStep = 0, base = "/edbm" }: { id?
                 <FormField label="District">
                   <Controller control={control} name="districtId" render={({ field }) => (
                     <SimpleSelect value={field.value} allLabel="Non précisé" options={districts} disabled={!regionId}
-                      onChange={(v) => { field.onChange(v ?? undefined); setValue("communeId", undefined); }} />
+                      onChange={(v) => {
+                        field.onChange(v ?? undefined);
+                        setValue("communeId", undefined);
+                        const name = opts?.districts.find((d) => d.id === v)?.name;
+                        const c = name ? DISTRICT_CENTROIDS[name] : undefined;
+                        setMapFocus(v && c ? { id: v, lat: c[0], lng: c[1], zoom: 9 } : null);
+                      }} />
                   )} />
                 </FormField>
                 <FormField label="Commune">
                   <Controller control={control} name="communeId" render={({ field }) => (
                     <SimpleSelect value={field.value} allLabel="Non précisée" options={communes} disabled={!districtId}
-                      onChange={(v) => field.onChange(v ?? undefined)} />
+                      onChange={(v) => {
+                        field.onChange(v ?? undefined);
+                        const name = opts?.communes.find((c) => c.id === v)?.name;
+                        const c = name ? COMMUNE_CENTROIDS[name] : undefined;
+                        setMapFocus(v && c ? { id: v, lat: c[0], lng: c[1], zoom: 11 } : null);
+                      }} />
                   )} />
                 </FormField>
                 <FormField label="Latitude" htmlFor="latitude" error={errors.latitude?.message}>
@@ -271,10 +285,11 @@ export function OpportunityEditor({ id, initialStep = 0, base = "/edbm" }: { id?
                   </Button>
                 </div>
                 <div className="md:col-span-3">
-                  <p className="mb-2 text-xs text-muted-foreground">Cliquez sur la carte pour placer le projet (Madagascar : latitude -26 à -11, longitude 43 à 51).</p>
+                  <p className="mb-2 text-xs text-muted-foreground">Cliquez sur la carte pour placer le projet dans la région Atsimo-Andrefana.</p>
                   <div className="overflow-hidden rounded-lg border p-1">
                     <LocationPicker
                       value={lat != null && lng != null ? { lat: Number(lat), lng: Number(lng) } : null}
+                      focus={mapFocus}
                       onChange={(p) => { setValue("latitude", p.lat, { shouldDirty: true, shouldValidate: true }); setValue("longitude", p.lng, { shouldDirty: true, shouldValidate: true }); }}
                       className="h-80"
                     />

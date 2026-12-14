@@ -11,8 +11,8 @@ export function SiteFooter() {
         <div className="space-y-4">
           <Logo />
           <p className="text-sm leading-6 text-muted-foreground">
-            Plateforme de centralisation et de valorisation des opportunités d&apos;investissement, pilotée par
-            l&apos;antenne régionale de l&apos;Economic Development Board of Madagascar à Toliara.
+            Plateforme de centralisation et de valorisation des opportunités d&apos;investissement de la région
+            Atsimo-Andrefana, pilotée par l&apos;antenne régionale de l&apos;Economic Development Board of Madagascar à Toliara.
           </p>
           <p className="label-caps flex items-center gap-2 text-primary">
             <span className="size-1.5 rounded-full bg-primary" /> Portail officiel

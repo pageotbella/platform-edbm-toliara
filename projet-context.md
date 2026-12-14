@@ -1,6 +1,6 @@
 # CAHIER DES CHARGES
 
-## Projet : Plateforme web interactive de valorisation des opportunités d’investissement à Madagascar au sein de l’EDBM Toliara
+## Projet : Plateforme web interactive de valorisation des opportunités d’investissement dans la région Atsimo-Andrefana (Sud-Ouest de Madagascar) au sein de l’EDBM Toliara
 
 ---
 
@@ -25,7 +25,7 @@ Ces informations peuvent notamment être présentées sous différentes formes :
 
 Cependant, lorsque les opportunités sont dispersées dans différents supports, leur consultation, leur recherche, leur mise à jour et leur valorisation peuvent devenir moins pratiques pour les investisseurs.
 
-Le présent projet consiste donc à mettre en place une plateforme web permettant de **centraliser, structurer, présenter et valoriser les opportunités d’investissement disponibles à Madagascar**, tout en offrant à l’EDBM Toliara un espace d’administration permettant de gérer ces informations.
+Le présent projet consiste donc à mettre en place une plateforme web permettant de **centraliser, structurer, présenter et valoriser les opportunités d’investissement disponibles dans la région Atsimo-Andrefana**, tout en offrant à l’EDBM Toliara un espace d’administration permettant de gérer ces informations.
 
 ---
 
@@ -48,7 +48,7 @@ L'absence d'une plateforme centralisée et interactive peut donc rendre la reche
 
 La problématique principale du projet est ainsi formulée comme suit :
 
-**Comment mettre en place une plateforme web interactive permettant de centraliser, structurer et valoriser les opportunités d’investissement à Madagascar, tout en facilitant leur recherche par les investisseurs et leur gestion par l’EDBM Toliara ?**
+**Comment mettre en place une plateforme web interactive permettant de centraliser, structurer et valoriser les opportunités d’investissement dans la région Atsimo-Andrefana, tout en facilitant leur recherche par les investisseurs et leur gestion par l’EDBM Toliara ?**
 
 ---
 
@@ -56,11 +56,11 @@ La problématique principale du projet est ainsi formulée comme suit :
 
 ### Intitulé principal
 
-**Développement d’une plateforme web interactive dédiée à la valorisation des opportunités d’investissement à Madagascar au sein de l’EDBM Toliara**
+**Développement d’une plateforme web interactive dédiée à la valorisation des opportunités d’investissement dans la région Atsimo-Andrefana (Sud-Ouest de Madagascar) au sein de l’EDBM Toliara**
 
 ### Variante
 
-**Mise en place d’une plateforme numérique de valorisation et de promotion des opportunités d’investissement à Madagascar au sein de l’EDBM Toliara**
+**Mise en place d’une plateforme numérique de valorisation et de promotion des opportunités d’investissement dans la région Atsimo-Andrefana au sein de l’EDBM Toliara**
 
 ---
 
@@ -68,7 +68,7 @@ La problématique principale du projet est ainsi formulée comme suit :
 
 ## 4.1. Objectif général
 
-L’objectif général est de développer une plateforme web permettant de **centraliser, structurer, rechercher, consulter et valoriser les opportunités d’investissement à Madagascar**, tout en facilitant leur gestion par les responsables de l’EDBM Toliara.
+L’objectif général est de développer une plateforme web permettant de **centraliser, structurer, rechercher, consulter et valoriser les opportunités d’investissement dans la région Atsimo-Andrefana**, tout en facilitant leur gestion par les responsables de l’EDBM Toliara.
 
 ---
 
@@ -1558,7 +1558,7 @@ Quelques indicateurs pourront être utilisés :
 
 **Centraliser → Structurer → Rechercher → Visualiser → Valoriser → Suivre**
 
-les opportunités d’investissement à Madagascar.
+les opportunités d’investissement dans la région Atsimo-Andrefana.
 
 La plateforme constituera ainsi un intermédiaire numérique entre :
 

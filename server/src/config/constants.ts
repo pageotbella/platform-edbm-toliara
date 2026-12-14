@@ -8,6 +8,9 @@ export type UserStatus = (typeof USER_STATUSES)[number];
 
 export const STAFF_ROLES: Role[] = ["agent", "admin"];
 
+// Région couverte par la plateforme (Sud-Ouest) : filtres et formulaires n'en proposent aucune autre
+export const PLATFORM_REGION_CODE = "ATSIMO-ANDREFANA";
+
 export const UPLOAD_DIR = "uploads";
 
 // Porteur de projet : statuts où il peut modifier son projet, ses fichiers, ou le retirer

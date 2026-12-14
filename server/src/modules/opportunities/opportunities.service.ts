@@ -1,4 +1,5 @@
 import { and, asc, count, desc, eq, gte, ilike, isNotNull, lte, ne, or, type SQL, sql, sum } from "drizzle-orm";
+import { PLATFORM_REGION_CODE } from "@/config/constants";
 import { db } from "@/db";
 import {
   communes, districts, interestRequests, opportunities, opportunityDocuments, opportunityMedia, opportunityViews,
@@ -96,24 +97,34 @@ export async function mapData() {
   };
 }
 
-// Valeurs des listes déroulantes de filtres
+// Valeurs des listes déroulantes de filtres (géographie limitée à la région couverte par la plateforme)
 export async function filterOptions() {
-  const [sectorRows, regionRows, districtRows, communeRows, types] = await Promise.all([
+  const [sectorRows, regionRows, types] = await Promise.all([
     db.select({ id: sectors.id, name: sectors.name }).from(sectors).where(eq(sectors.isActive, true)).orderBy(asc(sectors.name)),
-    db.select({ id: regions.id, name: regions.name }).from(regions).orderBy(asc(regions.name)),
-    db.select({ id: districts.id, name: districts.name, regionId: districts.regionId }).from(districts).orderBy(asc(districts.name)),
-    db.select({ id: communes.id, name: communes.name, districtId: communes.districtId }).from(communes).orderBy(asc(communes.name)),
+    db.select({ id: regions.id, name: regions.name }).from(regions).where(eq(regions.code, PLATFORM_REGION_CODE)).orderBy(asc(regions.name)),
     db
       .selectDistinct({ type: opportunities.projectType })
       .from(opportunities)
       .where(and(published, isNotNull(opportunities.projectType))),
+  ]);
+  const projectTypes = types.map((t) => t.type!).sort();
+  const region = regionRows[0];
+  if (!region) return { sectors: sectorRows, regions: regionRows, districts: [], communes: [], projectTypes };
+  const [districtRows, communeRows] = await Promise.all([
+    db.select({ id: districts.id, name: districts.name, regionId: districts.regionId }).from(districts).where(eq(districts.regionId, region.id)).orderBy(asc(districts.name)),
+    db
+      .select({ id: communes.id, name: communes.name, districtId: communes.districtId })
+      .from(communes)
+      .innerJoin(districts, eq(districts.id, communes.districtId))
+      .where(eq(districts.regionId, region.id))
+      .orderBy(asc(communes.name)),
   ]);
   return {
     sectors: sectorRows,
     regions: regionRows,
     districts: districtRows,
     communes: communeRows,
-    projectTypes: types.map((t) => t.type!).sort(),
+    projectTypes,
   };
 }
 

@@ -1,6 +1,6 @@
 # Plateforme d'opportunités d'investissement — EDBM Toliara
 
-Plateforme web interactive de valorisation des opportunités d'investissement à Madagascar : catalogue, recherche et filtres, carte interactive, favoris, demandes d'intérêt, et espaces de gestion pour les agents de l'EDBM et les administrateurs.
+Plateforme web interactive de valorisation des opportunités d'investissement dans la région Atsimo-Andrefana (Sud-Ouest de Madagascar) : catalogue, recherche et filtres, carte interactive, favoris, demandes d'intérêt, et espaces de gestion pour les agents de l'EDBM et les administrateurs.
 
 Le cahier des charges complet se trouve dans [projet-context.md](projet-context.md).
 

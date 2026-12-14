@@ -39,6 +39,6 @@ Guidance for AI coding agents. Read [CLAUDE.md](CLAUDE.md) (detailed guide) and 
 
 ## Environment
 
-- `server/.env` is validated by `server/src/config/env.ts` (`DATABASE_URL`, `BETTER_AUTH_SECRET` ≥ 32 chars, `BETTER_AUTH_URL`, `CLIENT_URL`, `TRUST_PROXY`, optional `RESEND_API_KEY`/`MAIL_FROM`, `SEED_*_PASSWORD`). Without `RESEND_API_KEY`, e-mails print to the console.
+- `server/.env` (from `server/.env.example`) is parsed/validated by `server/src/config/env.ts` (`DATABASE_URL`, `BETTER_AUTH_SECRET` ≥ 32 chars, `BETTER_AUTH_URL`, `CLIENT_URL`, `TRUST_PROXY`, optional `RESEND_API_KEY`/`MAIL_FROM`). `SEED_*_PASSWORD` are read directly by `db/seed.ts`, not `env.ts`; an empty one skips that named account. Without `RESEND_API_KEY`, e-mails print to the console.
 - Docker Compose reads the **root** `.env` (`.env.example`), not `server/.env`. Dev stack: `docker compose up`; production: `docker-compose.prod.yml` (Caddy → nginx → API). `client/nginx.conf` `client_max_body_size` must stay above the API upload limit.
 - The client needs no env var: it calls `/api` on its own origin. Keep that single-origin property in production.
