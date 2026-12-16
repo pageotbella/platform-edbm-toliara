@@ -74,7 +74,7 @@ export function AdminDashboard() {
         <Panel title="Nouveaux comptes" description="Inscriptions et créations de comptes par mois (12 derniers mois)">
           <MonthlyAreaChart data={s.signups} label="Comptes créés" />
         </Panel>
-        <Panel title="Demandes d'intérêt par région">
+        <Panel title="Demandes d'intérêt par district">
           <HBarChart data={s.requestsByDistrict} label="Demandes" />
         </Panel>
       </div>

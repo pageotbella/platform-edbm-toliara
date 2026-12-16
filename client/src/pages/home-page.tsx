@@ -16,7 +16,7 @@ import { formatAmount, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const JOURNEY = [
-  { icon: FileSearch, title: "Identification", text: "Recherchez par secteur, région ou montant et consultez les fiches détaillées des projets." },
+  { icon: FileSearch, title: "Identification", text: "Recherchez par secteur, district ou montant et consultez les fiches détaillées des projets." },
   { icon: Handshake, title: "Manifestation d'intérêt", text: "Créez votre compte investisseur et envoyez une demande d'intérêt en quelques minutes." },
   { icon: ClipboardList, title: "Accompagnement", text: "Un agent de l'antenne EDBM Toliara prend contact et suit votre dossier jusqu'à son traitement." },
   { icon: Rocket, title: "Concrétisation", text: "Mise en relation avec les porteurs de projet, les collectivités et les services de l'État." },
@@ -164,7 +164,7 @@ export function HomePage() {
           <SectionTitle
             eyebrow="Outil géospatial d'aide à la décision"
             title="Cartographie interactive des opportunités"
-            description="Localisez les projets, visualisez leur répartition par région et accédez directement à leur fiche."
+            description="Localisez les projets, visualisez leur répartition par district et accédez directement à leur fiche."
           />
           <div className="grid gap-6 lg:grid-cols-[1.7fr_1fr]">
             <div className="relative overflow-hidden rounded-xl border bg-white p-2 shadow-card">

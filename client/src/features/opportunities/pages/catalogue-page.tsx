@@ -9,7 +9,7 @@ export function CataloguePage() {
         crumbs={[{ label: "Opportunités" }]}
         eyebrow="Catalogue des projets"
         title="Opportunités d'investissement"
-        description="Recherchez par nom, secteur, région, district, commune ou mot-clé, puis affinez avec les filtres."
+        description="Recherchez par nom, secteur, district, commune ou mot-clé, puis affinez avec les filtres."
       />
       <div className="container-page py-8">
         <Catalog />

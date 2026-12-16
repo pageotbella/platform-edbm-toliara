@@ -35,7 +35,7 @@ export function InvestorMapPage() {
       <PageHeader
         eyebrow="Espace investisseur"
         title="Carte interactive"
-        description="Localisez les opportunités par région et sélectionnez un projet directement sur la carte."
+        description="Localisez les opportunités par district et sélectionnez un projet directement sur la carte."
       />
       <Explorer />
     </div>

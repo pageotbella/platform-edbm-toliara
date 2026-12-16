@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 const MISSIONS = [
   { icon: Layers, title: "Centraliser", text: "Réunir en un seul endroit les opportunités jusqu'ici dispersées entre brochures, fiches PDF et services régionaux." },
-  { icon: Search, title: "Structurer et rechercher", text: "Classer les projets par secteur, région, district et commune, avec des filtres et une carte interactive." },
+  { icon: Search, title: "Structurer et rechercher", text: "Classer les projets par secteur, district et commune, avec des filtres et une carte interactive." },
   { icon: Eye, title: "Valoriser", text: "Présenter chaque projet dans une fiche détaillée : données économiques, localisation, documents et photos." },
   { icon: Handshake, title: "Suivre", text: "Recevoir les demandes d'intérêt des investisseurs et assurer leur traitement jusqu'à la clôture." },
 ];
