@@ -98,18 +98,27 @@ export function RequestPanel({ id, base = "/edbm" }: { id: string; base?: string
       </section>
 
       {/* Actions de l'agent */}
-      <section className="space-y-4 rounded-lg border p-4">
-        <div className="flex items-center justify-between gap-2">
-          <p className="font-semibold">Actions de traitement</p>
-          {!mine && (
-            <Button type="button" variant="outline" size="sm" disabled={take.isPending} onClick={() => take.mutate({ id: r.id })}>
-              <Hand /> Prendre en charge
-            </Button>
-          )}
-        </div>
-        {/* Clé : repart des valeurs enregistrées après chaque mise à jour */}
-        <ProcessForm key={`${r.id}-${String(r.updatedAt)}`} request={r} onSaved={refresh} />
-      </section>
+      {r.status === "retiree" ? (
+        <section className="rounded-lg border border-red-200 bg-red-50/70 p-4 text-sm text-red-900">
+          <p className="font-semibold">Demande retirée par l&apos;investisseur</p>
+          <p className="mt-1 text-xs leading-5 text-red-800">
+            Aucune action de traitement n&apos;est possible tant que l&apos;investisseur ne l&apos;a pas renvoyée.
+          </p>
+        </section>
+      ) : (
+        <section className="space-y-4 rounded-lg border p-4">
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-semibold">Actions de traitement</p>
+            {!mine && r.status === "nouvelle" && (
+              <Button type="button" variant="outline" size="sm" disabled={take.isPending} onClick={() => take.mutate({ id: r.id })}>
+                <Hand /> Prendre en charge
+              </Button>
+            )}
+          </div>
+          {/* Clé : repart des valeurs enregistrées après chaque mise à jour */}
+          <ProcessForm key={`${r.id}-${String(r.updatedAt)}`} request={r} onSaved={refresh} />
+        </section>
+      )}
 
       {r.history.length > 0 && (
         <section>
@@ -144,7 +153,7 @@ function ProcessForm({ request: r, onSaved }: {
     <>
       <FormField label="Statut du dossier">
         <SimpleSelect value={status} onChange={(v) => v && setStatus(v as RequestStatus)}
-          options={(Object.keys(REQUEST_STATUS_LABELS) as RequestStatus[]).map((s) => ({ value: s, label: REQUEST_STATUS_LABELS[s] }))} />
+          options={(Object.keys(REQUEST_STATUS_LABELS) as RequestStatus[]).filter((s) => s !== "retiree").map((s) => ({ value: s, label: REQUEST_STATUS_LABELS[s] }))} />
       </FormField>
       <FormField label={<span className="flex items-center gap-1.5"><MessageSquareText className="size-3.5" /> Réponse à l&apos;investisseur</span>} hint="Visible par l'investisseur dans « Mes demandes » ; il est notifié à l'enregistrement.">
         <Textarea rows={4} value={response} onChange={(e) => setResponse(e.target.value)} placeholder="Ex. Un rendez-vous de présentation vous est proposé…" />

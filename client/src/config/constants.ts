@@ -37,6 +37,7 @@ export const REQUEST_STATUS_LABELS = {
   en_attente: "En attente",
   traitee: "Traitée",
   cloturee: "Clôturée",
+  retiree: "Retirée",
 } as const;
 export type RequestStatus = keyof typeof REQUEST_STATUS_LABELS;
 export const REQUEST_STATUSES = Object.keys(REQUEST_STATUS_LABELS) as RequestStatus[];

@@ -1,15 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import type { RequestStatus } from "@/config/constants";
 import { type ApiMutationOptions, type QueryOptions, useApiMutation } from "@/lib/query";
 import type { InterestRequestRow, MyRequestDetail, StaffRequestDetail, StaffRequestList } from "@/types";
-import { interestRequestsApi, type StaffRequestFilters } from "./api";
+import { interestRequestsApi, type MyRequestFilters, type StaffRequestFilters } from "./api";
 
 // ── Investisseur ──────────────────────────────────────────────
 
-export const useMyRequests = (input?: { status?: RequestStatus }, options?: QueryOptions<InterestRequestRow[]>) =>
+export const useMyRequests = (input?: MyRequestFilters, options?: QueryOptions<InterestRequestRow[]>) =>
   useQuery({
-    queryKey: ["interest-requests", "mine", input?.status ?? null],
-    queryFn: () => interestRequestsApi.mine(input?.status),
+    queryKey: ["interest-requests", "mine", input?.status ?? null, input?.opportunityId ?? null],
+    queryFn: () => interestRequestsApi.mine(input),
     ...options,
   });
 
@@ -48,3 +47,9 @@ export const useTakeRequest = (options?: ApiMutationOptions<typeof interestReque
 
 export const useProcessRequest = (options?: ApiMutationOptions<typeof interestRequestsApi.process>) =>
   useApiMutation(interestRequestsApi.process, AFFECTED, options);
+
+export const useWithdrawRequest = (options?: ApiMutationOptions<typeof interestRequestsApi.withdraw>) =>
+  useApiMutation(interestRequestsApi.withdraw, AFFECTED, options);
+
+export const useResubmitRequest = (options?: ApiMutationOptions<typeof interestRequestsApi.resubmit>) =>
+  useApiMutation(interestRequestsApi.resubmit, AFFECTED, options);

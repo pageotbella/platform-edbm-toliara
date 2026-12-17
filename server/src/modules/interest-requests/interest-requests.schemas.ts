@@ -15,7 +15,10 @@ export const interestRequestSchema = z.object({
 });
 export type InterestRequestInput = z.infer<typeof interestRequestSchema>;
 
-export const mineQuerySchema = z.object({ status: z.enum(requestStatusValues).optional() });
+export const mineQuerySchema = z.object({
+  status: z.enum(requestStatusValues).optional(),
+  opportunityId: z.uuid().optional(),
+});
 
 export const staffListQuerySchema = z.object({
   q: z.string().trim().optional(),

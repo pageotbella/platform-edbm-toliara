@@ -210,6 +210,8 @@ export type InterestRequestRow = {
   sectorSlug: string;
   region: string;
   district: string | null;
+  canWithdraw?: boolean;
+  canResubmit?: boolean;
 };
 
 export type StatusHistoryEntry = { status: string; at: string; by: string | null };

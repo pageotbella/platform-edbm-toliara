@@ -35,6 +35,7 @@ export const requestStatusValues = [
   "en_attente",
   "traitee",
   "cloturee",
+  "retiree",
 ] as const;
 export type RequestStatus = (typeof requestStatusValues)[number];
 

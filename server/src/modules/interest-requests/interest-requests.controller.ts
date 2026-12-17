@@ -6,7 +6,7 @@ export const create = async (req: Request, res: Response) => {
 };
 
 export const mine = async (req: Request, res: Response) => {
-  res.json(await service.mine(req.user!.id, res.locals.query.status));
+  res.json(await service.mine(req.user!.id, res.locals.query.status, res.locals.query.opportunityId));
 };
 
 export const mineById = async (req: Request, res: Response) => {
@@ -28,5 +28,15 @@ export const take = async (req: Request, res: Response) => {
 
 export const process = async (req: Request, res: Response) => {
   await service.process(res.locals.params.id, req.body, req.user!.id);
+  res.status(204).end();
+};
+
+export const withdraw = async (req: Request, res: Response) => {
+  await service.withdraw(res.locals.params.id, req.user!.id);
+  res.status(204).end();
+};
+
+export const resubmit = async (req: Request, res: Response) => {
+  await service.resubmit(res.locals.params.id, req.user!.id);
   res.status(204).end();
 };

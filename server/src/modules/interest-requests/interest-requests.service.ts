@@ -17,6 +17,7 @@ const STATUS_LABELS: Record<RequestStatus, string> = {
   en_attente: "En attente",
   traitee: "Traitée",
   cloturee: "Clôturée",
+  retiree: "Retirée",
 };
 
 /** Demandes avec les informations de l'opportunité concernée. */
@@ -58,9 +59,16 @@ export const selectRequests = (database: DB = db) =>
     .$dynamic();
 
 /** Retire les champs internes avant d'envoyer une demande à l'investisseur. */
-export function forInvestor<T extends { handledBy: unknown }>(row: T): Omit<T, "handledBy"> {
-  const { handledBy: _internal, ...rest } = row;
-  return rest;
+export function forInvestor<T extends { handledBy: unknown; status: RequestStatus }>(
+  row: T,
+): Omit<T, "handledBy"> & { canWithdraw: boolean; canResubmit: boolean } {
+  const { handledBy, ...rest } = row;
+  const notHandled = !handledBy;
+  return {
+    ...rest,
+    canWithdraw: notHandled && row.status === "nouvelle",
+    canResubmit: notHandled && row.status === "retiree",
+  };
 }
 
 /** Historique des changements de statut, reconstitué depuis le journal d'audit. */
@@ -83,6 +91,22 @@ export async function create(input: InterestRequestInput, userId: string) {
     .where(and(eq(opportunities.id, input.opportunityId), eq(opportunities.status, "publiee")))
     .limit(1);
   if (!opp) throw new HttpError(404, "Opportunité introuvable");
+
+  // Une seule demande par opportunité : l'investisseur peut retirer puis renvoyer la demande existante
+  const [existing] = await db
+    .select({ status: interestRequests.status })
+    .from(interestRequests)
+    .where(and(eq(interestRequests.userId, userId), eq(interestRequests.opportunityId, input.opportunityId)))
+    .orderBy(desc(interestRequests.createdAt))
+    .limit(1);
+  if (existing) {
+    throw new HttpError(
+      409,
+      existing.status === "retiree"
+        ? "Vous avez déjà une demande retirée pour cette opportunité : renvoyez-la depuis « Mes demandes »."
+        : "Vous avez déjà envoyé une demande pour cette opportunité.",
+    );
+  }
 
   const [req] = await db.insert(interestRequests).values({ ...input, userId }).returning();
 
@@ -121,9 +145,13 @@ export async function create(input: InterestRequestInput, userId: string) {
 }
 
 // « Mes demandes » : historique et suivi (sections 6.2 et 15)
-export async function mine(userId: string, status?: RequestStatus) {
+export async function mine(userId: string, status?: RequestStatus, opportunityId?: string) {
   const rows = await selectRequests()
-    .where(and(eq(interestRequests.userId, userId), status ? eq(interestRequests.status, status) : undefined))
+    .where(and(
+      eq(interestRequests.userId, userId),
+      status ? eq(interestRequests.status, status) : undefined,
+      opportunityId ? eq(interestRequests.opportunityId, opportunityId) : undefined,
+    ))
     .orderBy(desc(interestRequests.createdAt));
   return rows.map(forInvestor);
 }
@@ -134,6 +162,79 @@ export async function mineById(id: string, userId: string) {
     .limit(1);
   if (!req) throw new HttpError(404, "Demande introuvable");
   return { ...forInvestor(req), history: await statusHistory(req.id) };
+}
+
+// Retrait par l'investisseur : autorisé uniquement tant que la demande n'a pas été prise en charge
+export async function withdraw(id: string, userId: string) {
+  const [req] = await db
+    .select()
+    .from(interestRequests)
+    .where(and(eq(interestRequests.id, id), eq(interestRequests.userId, userId)))
+    .limit(1);
+  if (!req) throw new HttpError(404, "Demande introuvable");
+  if (req.handledBy) {
+    throw new HttpError(400, "Cette demande a déjà été prise en charge par un agent : elle ne peut plus être retirée.");
+  }
+  if (req.status === "retiree") throw new HttpError(400, "Cette demande est déjà retirée.");
+  await db.update(interestRequests).set({ status: "retiree" }).where(eq(interestRequests.id, id));
+  await logAudit({
+    userId, action: "interest.status", entity: "interest_request", entityId: id,
+    details: { from: req.status, status: "retiree", origin: "investisseur" },
+  });
+}
+
+// Renvoi par l'investisseur : seule une demande retirée et jamais prise en charge peut être renvoyée
+export async function resubmit(id: string, userId: string) {
+  const [req] = await db
+    .select()
+    .from(interestRequests)
+    .where(and(eq(interestRequests.id, id), eq(interestRequests.userId, userId)))
+    .limit(1);
+  if (!req) throw new HttpError(404, "Demande introuvable");
+  if (req.handledBy) {
+    throw new HttpError(400, "Cette demande a déjà été prise en charge par un agent : elle ne peut plus être renvoyée.");
+  }
+  if (req.status !== "retiree") throw new HttpError(400, "Seule une demande retirée peut être renvoyée.");
+  const [row] = await db
+    .update(interestRequests)
+    .set({ status: "nouvelle", createdAt: new Date() })
+    .where(eq(interestRequests.id, id))
+    .returning();
+  await logAudit({
+    userId, action: "interest.status", entity: "interest_request", entityId: id,
+    details: { from: "retiree", status: "nouvelle", origin: "investisseur" },
+  });
+  const [opp] = await db
+    .select({ title: opportunities.title, reference: opportunities.reference, currency: opportunities.currency })
+    .from(opportunities)
+    .where(eq(opportunities.id, req.opportunityId))
+    .limit(1);
+  const details: [string, string][] = [
+    ["Opportunité", opp ? `${opp.title}${opp.reference ? ` (${opp.reference})` : ""}` : "—"],
+    ["Investisseur", `${req.firstName ?? ""} ${req.lastName ?? ""}`.trim() || "Investisseur"],
+    ["Société", req.company ?? "—"],
+    ...(req.email || req.phone ? [["Contact", [req.email, req.phone].filter(Boolean).join(" · ")] as [string, string]] : []),
+  ];
+  if (req.amount && opp) details.push(["Montant envisagé", `${new Intl.NumberFormat("fr-FR").format(req.amount)} ${opp.currency}`]);
+  const link = `/investisseur/demandes/${id}`;
+  await notify(
+    userId,
+    {
+      title: "Demande d'intérêt renvoyée",
+      content: `Votre demande pour « ${opp?.title ?? "cette opportunité"} » a été renvoyée à l'EDBM Toliara.`,
+      link,
+    },
+    { email: true, details, ctaLabel: "Suivre ma demande" },
+  );
+  await notifyStaff(
+    {
+      title: "Demande d'intérêt renvoyée",
+      content: `${details[1][1]} (${req.company ?? "—"}) a renvoyé sa demande pour « ${opp?.title ?? "une opportunité"} ».`,
+      link: `/edbm/demandes/${id}`,
+    },
+    undefined,
+    { details, quote: row.message || undefined, ctaLabel: "Traiter la demande" },
+  );
 }
 
 // ── Espace EDBM : traitement des demandes (sections 6.3 et 15) ─
@@ -201,6 +302,7 @@ export async function staffById(id: string) {
 export async function take(id: string, userId: string) {
   const [before] = await db.select().from(interestRequests).where(eq(interestRequests.id, id)).limit(1);
   if (!before) throw new HttpError(404, "Demande introuvable");
+  if (before.status === "retiree") throw new HttpError(400, "Cette demande a été retirée par l'investisseur.");
   const status = before.status === "nouvelle" ? "en_cours" : before.status;
   await db.update(interestRequests).set({ handledBy: userId, status }).where(eq(interestRequests.id, id));
   if (status !== before.status) {
@@ -229,6 +331,7 @@ export async function take(id: string, userId: string) {
 export async function process(id: string, input: ProcessInput, userId: string) {
   const [before] = await db.select().from(interestRequests).where(eq(interestRequests.id, id)).limit(1);
   if (!before) throw new HttpError(404, "Demande introuvable");
+  if (before.status === "retiree") throw new HttpError(400, "Cette demande a été retirée par l'investisseur.");
   const statusChanged = !!input.status && input.status !== before.status;
   const responseChanged = input.edbmResponse !== undefined && input.edbmResponse !== (before.edbmResponse ?? "");
   await db

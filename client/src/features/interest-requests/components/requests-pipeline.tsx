@@ -22,7 +22,7 @@ import { spaceLabel } from "@/components/layouts/nav-config";
 const COLUMNS = Object.keys(REQUEST_STATUS_LABELS) as RequestStatus[];
 const DOT: Record<RequestStatus, string> = {
   nouvelle: "bg-blue-500", en_cours: "bg-amber-500", contact_etabli: "bg-emerald-600",
-  en_attente: "bg-slate-400", traitee: "bg-emerald-800", cloturee: "bg-slate-600",
+  en_attente: "bg-slate-400", traitee: "bg-emerald-800", cloturee: "bg-slate-600", retiree: "bg-red-400",
 };
 
 // Pipeline des demandes d'intérêt (maquette « agent_traitement_du_pipeline… »)

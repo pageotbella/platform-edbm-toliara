@@ -28,6 +28,7 @@ const REQUEST_TONE: Record<RequestStatus, keyof typeof TONES> = {
   en_attente: "neutral",
   traitee: "success",
   cloturee: "neutral",
+  retiree: "neutral",
 };
 
 type Props =

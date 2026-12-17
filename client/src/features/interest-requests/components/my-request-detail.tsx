@@ -1,19 +1,31 @@
-import { Building2, CalendarDays, FileText, History, Mail, MapPin, MessageSquareText, Phone, SearchX, Wallet } from "lucide-react";
+import { useState } from "react";
+import { Building2, CalendarDays, FileText, History, Mail, MapPin, MessageSquareText, Phone, RotateCcw, SearchX, Undo2, Wallet } from "lucide-react";
 import { Link } from "react-router-dom";
+import { toast } from "sonner";
+import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { EmptyState } from "@/components/common/empty-state";
 import { PageSkeleton } from "@/components/common/page-skeleton";
 import { Breadcrumbs } from "@/components/common/page-header";
 import { Panel } from "@/components/common/panel";
 import { StatusBadge } from "@/components/common/status-badge";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { REQUEST_STATUS_LABELS, type RequestStatus } from "@/config/constants";
 import { formatAmount, formatAmountFull, formatDate, formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { useMyRequest } from "../hooks";
+import { useMyRequest, useResubmitRequest, useWithdrawRequest } from "../hooks";
 import { RequestStepper } from "./request-stepper";
 
 export function RequestDetail({ id }: { id: string }) {
   const { data: r, isPending, error } = useMyRequest({ id });
+  const [confirm, setConfirm] = useState<"withdraw" | "resubmit" | null>(null);
+  const withdraw = useWithdrawRequest({
+    onSuccess: () => { toast.success("Demande retirée"); setConfirm(null); },
+    onError: (e) => toast.error(e.message),
+  });
+  const resubmit = useResubmitRequest({
+    onSuccess: () => { toast.success("Demande renvoyée à l'EDBM"); setConfirm(null); },
+    onError: (e) => toast.error(e.message),
+  });
   if (isPending) return <PageSkeleton />;
   if (error || !r) {
     return (
@@ -48,6 +60,25 @@ export function RequestDetail({ id }: { id: string }) {
             <p className="text-xs text-muted-foreground">Projet estimé à {formatAmount(r.estimatedInvestment, r.currency)}</p>
           </div>
         </div>
+        {(r.canWithdraw || r.canResubmit) && (
+          <div className="mt-4 flex flex-wrap gap-2 border-t pt-4">
+            {r.canWithdraw && (
+              <Button type="button" variant="outline" className="h-9" onClick={() => setConfirm("withdraw")}>
+                <Undo2 /> Retirer ma demande
+              </Button>
+            )}
+            {r.canResubmit && (
+              <Button type="button" className="h-9" onClick={() => setConfirm("resubmit")}>
+                <RotateCcw /> Renvoyer ma demande
+              </Button>
+            )}
+          </div>
+        )}
+        {!r.canWithdraw && !r.canResubmit && (
+          <p className="mt-4 rounded-md bg-surface-low px-3 py-2 text-xs text-muted-foreground">
+            Le retrait et le renvoi ne sont plus disponibles pour cette demande.
+          </p>
+        )}
         <div className="mt-6 rounded-lg bg-surface-low/60 p-4">
           <RequestStepper status={r.status} createdAt={r.createdAt} history={r.history} />
         </div>
@@ -114,6 +145,25 @@ export function RequestDetail({ id }: { id: string }) {
           </Link>
         </aside>
       </div>
+
+      <ConfirmDialog
+        open={confirm === "withdraw"}
+        onOpenChange={(o) => !o && setConfirm(null)}
+        title="Retirer votre demande ?"
+        description={<>La demande pour « {r.opportunity} » sera retirée avant sa prise en charge. Vous pourrez ensuite la renvoyer depuis cet espace, tant qu&apos;un agent ne l&apos;a pas prise en charge.</>}
+        confirmLabel="Retirer la demande"
+        destructive
+        onConfirm={() => withdraw.mutate({ id: r.id })}
+      />
+      <ConfirmDialog
+        open={confirm === "resubmit"}
+        onOpenChange={(o) => !o && setConfirm(null)}
+        title="Renvoyer votre demande ?"
+        description={<>La demande pour « {r.opportunity} » sera de nouveau transmise à l&apos;EDBM Toliara. Les agents seront notifiés.</>}
+        confirmLabel="Renvoyer la demande"
+        destructive={false}
+        onConfirm={() => resubmit.mutate({ id: r.id })}
+      />
     </div>
   );
 }

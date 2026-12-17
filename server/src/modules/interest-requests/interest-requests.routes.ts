@@ -18,6 +18,8 @@ const byId = validate(idParamsSchema, "params");
 interestRequestsRouter.post("/", formLimiter, investor, validate(interestRequestSchema), controller.create);
 interestRequestsRouter.get("/mine", investor, validate(mineQuerySchema, "query"), controller.mine);
 interestRequestsRouter.get("/mine/:id", investor, byId, controller.mineById);
+interestRequestsRouter.post("/:id/withdraw", investor, byId, controller.withdraw);
+interestRequestsRouter.post("/:id/resubmit", investor, byId, controller.resubmit);
 
 // Espace EDBM
 interestRequestsRouter.get("/", staff, validate(staffListQuerySchema, "query"), controller.staffList);

@@ -1,4 +1,4 @@
-import { Check, Pause } from "lucide-react";
+import { Check, Pause, RotateCcw } from "lucide-react";
 import { REQUEST_STATUS_LABELS, type RequestStatus } from "@/config/constants";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -13,7 +13,7 @@ const STEPS: { status: RequestStatus; hint: string }[] = [
 ];
 
 const POSITION: Record<RequestStatus, number> = {
-  nouvelle: 0, en_cours: 1, contact_etabli: 2, en_attente: 2, traitee: 3, cloturee: 4,
+  nouvelle: 0, en_cours: 1, contact_etabli: 2, en_attente: 2, traitee: 3, cloturee: 4, retiree: 0,
 };
 
 export function RequestStepper({
@@ -27,6 +27,20 @@ export function RequestStepper({
   const paused = status === "en_attente";
   const dateOf = (s: RequestStatus) => (s === "nouvelle" ? createdAt : history.find((h) => h.status === s)?.at);
   const progress = Math.round((current / (STEPS.length - 1)) * 100);
+
+  if (status === "retiree") {
+    return (
+      <div className="flex items-start gap-3 rounded-md border border-red-200 bg-red-50 p-4">
+        <RotateCcw className="mt-0.5 size-4 shrink-0 text-red-700" />
+        <div>
+          <p className="text-sm font-semibold text-red-900">Demande retirée</p>
+          <p className="text-xs leading-5 text-red-800">
+            Cette demande a été retirée avant sa prise en charge. Elle peut être renvoyée depuis l&apos;espace investisseur.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="@container space-y-4">
