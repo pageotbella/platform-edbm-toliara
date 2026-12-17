@@ -3,7 +3,7 @@ import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { PORTEUR_EDIT_STATUSES, PORTEUR_FILE_STATUSES, PORTEUR_REMOVABLE_STATUSES } from "@/config/constants";
 import { db } from "@/db";
 import {
-  auditLogs, communes, districts, type OpportunityStatus, opportunities, opportunityDocuments, opportunityMedia, regions, sectors,
+  auditLogs, communes, districts, type OpportunityStatus, opportunities, opportunityDocuments, opportunityMedia, regions, sectors, user,
 } from "@/db/schema";
 import { logAudit } from "@/lib/audit";
 import { notify, notifyStaff } from "@/lib/notify";
@@ -147,11 +147,32 @@ export async function submit(id: string, userId: string) {
     },
     { email: true },
   );
-  await notifyStaff({
-    title: "Nouveau projet déposé en ligne",
-    content: `Un porteur de projet a soumis « ${o.title} » : il attend une vérification.`,
-    link: `/edbm/opportunites/${id}`,
-  });
+  const [[author], [submitted]] = await Promise.all([
+    db.select({ name: user.name, email: user.email }).from(user).where(eq(user.id, userId)).limit(1),
+    db
+      .select({ sector: sectors.name, district: districts.name })
+      .from(opportunities)
+      .innerJoin(sectors, eq(sectors.id, opportunities.sectorId))
+      .leftJoin(districts, eq(districts.id, opportunities.districtId))
+      .where(eq(opportunities.id, id))
+      .limit(1),
+  ]);
+  const details: [string, string][] = [
+    ["Projet", o.title],
+    ["Référence", o.reference ?? "—"],
+  ];
+  if (author) details.push(["Porteur", `${author.name} (${author.email})`]);
+  if (submitted?.sector) details.push(["Secteur", submitted.sector]);
+  if (submitted?.district) details.push(["District", submitted.district]);
+  await notifyStaff(
+    {
+      title: "Nouveau projet déposé en ligne",
+      content: `Un porteur de projet a soumis « ${o.title} » : il attend une vérification.`,
+      link: `/edbm/opportunites/${id}`,
+    },
+    undefined,
+    { details, ctaLabel: "Vérifier le projet" },
+  );
 }
 
 // Retrait d'un projet jamais publié, avec ses fichiers
@@ -169,6 +190,10 @@ export async function remove(id: string, userId: string) {
   await logAudit({ userId, action: "opportunity.delete", entity: "opportunity", entityId: id, details: { title: o.title, reference: o.reference, origin: "porteur" } });
   // L'équipe est prévenue si le projet était déjà entre ses mains
   if (o.status !== "brouillon") {
-    await notifyStaff({ title: "Projet retiré par son porteur", content: `« ${o.title} » (${o.reference ?? "sans référence"}) a été retiré.` });
+    await notifyStaff(
+      { title: "Projet retiré par son porteur", content: `« ${o.title} » (${o.reference ?? "sans référence"}) a été retiré.` },
+      undefined,
+      { details: [["Projet", o.title], ["Référence", o.reference ?? "—"]] },
+    );
   }
 }

@@ -100,11 +100,22 @@ export async function create(input: InterestRequestInput, userId: string) {
       amount: input.amount, currency: opp.currency, message: input.message, link,
     }),
   );
-  await notifyStaff({
-    title: "Nouvelle demande d'intérêt",
-    content: `${input.firstName} ${input.lastName} (${input.company}) est intéressé(e) par « ${opp.title} »`,
-    link: `/edbm/demandes/${req.id}`,
-  });
+  const details: [string, string][] = [
+    ["Opportunité", `${opp.title}${opp.reference ? ` (${opp.reference})` : ""}`],
+    ["Investisseur", `${input.firstName} ${input.lastName}`],
+    ["Société", input.company],
+    ["Contact", `${input.email} · ${input.phone}`],
+  ];
+  if (input.amount) details.push(["Montant envisagé", `${new Intl.NumberFormat("fr-FR").format(input.amount)} ${opp.currency}`]);
+  await notifyStaff(
+    {
+      title: "Nouvelle demande d'intérêt",
+      content: `${input.firstName} ${input.lastName} (${input.company}) est intéressé(e) par « ${opp.title} »`,
+      link: `/edbm/demandes/${req.id}`,
+    },
+    undefined,
+    { details, quote: input.message || undefined, ctaLabel: "Traiter la demande" },
+  );
   await logAudit({ userId, action: "interest.create", entity: "interest_request", entityId: req.id });
   return forInvestor(req);
 }
@@ -193,11 +204,23 @@ export async function take(id: string, userId: string) {
   const status = before.status === "nouvelle" ? "en_cours" : before.status;
   await db.update(interestRequests).set({ handledBy: userId, status }).where(eq(interestRequests.id, id));
   if (status !== before.status) {
+    const [opp] = await db
+      .select({ title: opportunities.title, reference: opportunities.reference })
+      .from(opportunities)
+      .where(eq(opportunities.id, before.opportunityId))
+      .limit(1);
     await notify(before.userId, {
       title: "Votre demande est en cours de traitement",
       content: "Un agent EDBM a pris en charge votre demande.",
       link: `/investisseur/demandes/${before.id}`,
-    }, { email: true });
+    }, {
+      email: true,
+      details: [
+        ["Opportunité", opp ? `${opp.title}${opp.reference ? ` (${opp.reference})` : ""}` : "—"],
+        ["Nouveau statut", STATUS_LABELS[status]],
+      ],
+      ctaLabel: "Suivre ma demande",
+    });
     await logAudit({ userId, action: "interest.status", entity: "interest_request", entityId: before.id, details: { status } });
   }
   await logAudit({ userId, action: "interest.take", entity: "interest_request", entityId: before.id });
@@ -219,11 +242,25 @@ export async function process(id: string, input: ProcessInput, userId: string) {
     .where(eq(interestRequests.id, id));
 
   if (statusChanged || responseChanged) {
+    const [opp] = await db
+      .select({ title: opportunities.title, reference: opportunities.reference })
+      .from(opportunities)
+      .where(eq(opportunities.id, before.opportunityId))
+      .limit(1);
+    const details: [string, string][] = [
+      ["Opportunité", opp ? `${opp.title}${opp.reference ? ` (${opp.reference})` : ""}` : "—"],
+      ["Statut", STATUS_LABELS[input.status ?? before.status]],
+    ];
     await notify(before.userId, {
       title: responseChanged ? "Réponse de l'EDBM à votre demande" : "Mise à jour de votre demande",
       content: statusChanged ? `Nouveau statut : ${STATUS_LABELS[input.status!]}` : "Un agent EDBM a répondu à votre demande.",
       link: `/investisseur/demandes/${before.id}`,
-    }, { email: true, quote: responseChanged ? input.edbmResponse || undefined : undefined });
+    }, {
+      email: true,
+      quote: responseChanged ? input.edbmResponse || undefined : undefined,
+      details,
+      ctaLabel: responseChanged ? "Lire la réponse" : "Suivre ma demande",
+    });
   }
   if (statusChanged) {
     await logAudit({ userId, action: "interest.status", entity: "interest_request", entityId: before.id, details: { status: input.status } });

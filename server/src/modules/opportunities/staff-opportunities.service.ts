@@ -203,7 +203,14 @@ export async function changeStatus(id: string, to: OpportunityStatus, actor: Act
     const message = porteurMessage(to, row);
     if (message) await notify(before.createdBy, message, { email: true, quote: note || undefined });
   } else if (to === "en_verification") {
-    await notifyStaff({ title: "Opportunité soumise à validation", content: `« ${row.title} » attend une validation.`, link }, actor.id);
+    await notifyStaff(
+      { title: "Opportunité soumise à validation", content: `« ${row.title} » attend une validation.`, link },
+      actor.id,
+      {
+        details: [["Opportunité", row.title], ["Référence", row.reference ?? "—"], ["Statut", label]],
+        ctaLabel: "Instruire l'opportunité",
+      },
+    );
   } else if (before.createdBy !== actor.id) {
     // Section 26 : informer l'auteur des changements importants
     await notify(before.createdBy, { title: `Opportunité : ${label}`, content: `« ${row.title} » est maintenant « ${label} ».`, link });
@@ -215,10 +222,19 @@ export async function changeStatus(id: string, to: OpportunityStatus, actor: Act
       .from(investorProfiles)
       .innerJoin(user, eq(user.id, investorProfiles.userId))
       .where(and(eq(investorProfiles.interestSectorId, row.sectorId), eq(user.role, "investisseur"), eq(user.status, "actif")));
-    await notify(
-      interested.map((i) => i.id),
-      { title: "Nouvelle opportunité dans votre secteur", content: `« ${row.title} » vient d'être publiée.`, link: `/opportunites/${row.slug}` },
-    );
+    if (interested.length) {
+      const [sector] = await db.select({ name: sectors.name }).from(sectors).where(eq(sectors.id, row.sectorId)).limit(1);
+      const details: [string, string][] = [
+        ["Opportunité", row.title],
+        ["Référence", row.reference ?? "—"],
+      ];
+      if (sector?.name) details.push(["Secteur", sector.name]);
+      await notify(
+        interested.map((i) => i.id),
+        { title: "Nouvelle opportunité dans votre secteur", content: `« ${row.title} » vient d'être publiée.`, link: `/opportunites/${row.slug}` },
+        { email: true, details, ctaLabel: "Découvrir l'opportunité" },
+      );
+    }
   }
   await logAudit({ userId: actor.id, action: "opportunity.status", entity: "opportunity", entityId: id, details: { from: before.status, status: to, note: note || undefined } });
   return row;

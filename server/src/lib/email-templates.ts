@@ -124,15 +124,28 @@ export const interestConfirmationMail = (r: {
     cta: { label: "Suivre ma demande", url: appUrl(r.link) },
   });
 
-/** E-mail jumeau d'une notification interne. */
-export const notificationMail = (n: { title: string; content?: string; link?: string; quote?: string }) =>
+/** E-mail jumeau d'une notification interne, personnalisé pour chaque destinataire. */
+export const notificationMail = (n: {
+  title: string;
+  content?: string;
+  link?: string;
+  quote?: string;
+  recipientName?: string | null;
+  details?: [string, string][];
+  ctaLabel?: string;
+  audience?: "staff" | "user";
+}) =>
   render({
     subject: n.title,
-    greeting: "Bonjour,",
+    greeting: hello(n.recipientName),
     paragraphs: n.content ? [n.content] : [],
+    details: n.details?.length ? n.details : undefined,
     quote: n.quote,
-    cta: n.link ? { label: "Voir sur la plateforme", url: appUrl(n.link) } : undefined,
-    footnote: "Vous recevez cet e-mail car vous avez un compte sur la plateforme de l'EDBM Toliara. Retrouvez toutes vos notifications dans votre espace.",
+    cta: n.link ? { label: n.ctaLabel ?? "Voir sur la plateforme", url: appUrl(n.link) } : undefined,
+    footnote:
+      n.audience === "staff"
+        ? "Vous recevez cet e-mail en tant qu'agent de l'EDBM Toliara, même si vous n'êtes pas connecté(e) à la plateforme. Retrouvez cette notification dans votre espace."
+        : "Vous recevez cet e-mail car vous avez un compte sur la plateforme de l'EDBM Toliara. Retrouvez toutes vos notifications dans votre espace.",
   });
 
 // ── Formulaire de contact ─────────────────────────────────────

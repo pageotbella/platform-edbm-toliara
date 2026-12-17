@@ -1,8 +1,8 @@
-#Fichiers de travail générés par le projet, à ne pas versionner
-docs/
-
 # Dépendances
 node_modules/
+
+# Fichiers de travail
+docs/
 
 # Builds
 dist/
